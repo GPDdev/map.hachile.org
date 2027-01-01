@@ -1,12 +1,18 @@
 # 区划图志 / Hachile Atlas
 
-![Version](https://img.shields.io/badge/Hachile-2.5.1-087662)
+![Version](https://img.shields.io/badge/Hachile-2.5.2-087662)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-226b77)
 ![License](https://img.shields.io/badge/code-MIT-blue)
 
 [打开地图](https://map.hachile.org/) ｜ [上海规划资料](https://map.hachile.org/#plan) ｜ [乡村档案](https://map.hachile.org/#rural)
 
 点开全国城市，按省份选择地区，逐级查到街道、乡镇、村委会或居委会。也可以直接搜索地名，查看同名村居分属哪些区县和街镇。上海另有规划资料和乡村档案。八种界面语言共用一套数据，保留中文地名和文献摘录，方便核对原文。
+
+## 在地图和卫星影像上看边界
+
+打开[铜陵西湖镇农林村](https://map.hachile.org/#geo/340705100200)，用地图左上方第一行选择区县、街镇或村居，第二行在区划示意、普通地图和卫星影像之间切换。打开右上角的图层按钮调整填色不透明度。拖到 0% 可只看边线，也可以关闭地名。
+
+在[上海南京东路街道](https://map.hachile.org/#geo/310101002)选择“历史图层”，点选旧网格。部分地块只有编号，有对应记录的可以跳回名录。旧图层独立展示，不同年份的村居和网格可能重叠。**街镇虚线**表示从旧村界合并估算的范围，可能只覆盖部分辖区。
 
 ## 从这几处开始
 
@@ -24,10 +30,11 @@
 | 内容 | 收录范围 | 采集和核对方法 |
 | --- | --- | --- |
 | 内地名录，2023-06-30 | 369 个入口，2,978 个县级及同级记录，41,351 个乡级和 620,572 个村级统计单元 | [归档、分类与特殊层级](data/MAINLAND.md) |
-| 内地参考轮廓，含上海 | 县级 2,886 个、乡级 19,950 个、村级 5,165 个 | [各城市的匹配与缺口](data/GEOMETRY.md) |
+| 内地参考轮廓，含上海 | 县级 2,886 个。乡级有 20,064 个独立轮廓，另有 18,235 个合并估算范围。村级有 463,907 个参考轮廓 | [OSM 基础图形](data/GEOMETRY.md) 和 [历史图形](data/HISTORY.md) |
+| 内地历史图层 | 361 个城市入口共 685,870 个历史地块，部分与名录复用同一轮廓，不能将两者相加 | [筛选与口径](data/HISTORY.md) |
 | 台港澳 | [台湾](https://map.hachile.org/#city/7100) 2026 年 11 月 7,781 个村里，[香港](https://map.hachile.org/#city/8100) 2019 年 452 个选区，[澳门](https://map.hachile.org/#city/8200) 7 个堂区、26 个统计分区 | [原始名录、图形与授权](data/REGIONS.md) |
 | 上海名录，含于内地统计 | 16 区，215 个街道乡镇及 19 个其他乡级统计单位，6,509 个村级统计单位 | [名录口径和历史来源](data/DIVISIONS.md) |
-| 上海底图 | 16 个区、218 个乡级及 163 个村级参考轮廓 | [OpenStreetMap 数据来源、匹配与许可](data/MAP.md) |
+| 上海参考图 | 16 个区、221 个乡级和 2,243 个村级参考轮廓，含 3 个乡级估算范围。另有 7,254 个历史地块 | [OpenStreetMap 数据来源、匹配与许可](data/MAP.md) |
 | 上海规划 | 88 份来源，94 个条目，含全部 16 区及 71 个乡镇 | [规划资料索引](data/PLANS.md) |
 | 上海行政村以下 | 57 村的历史资料，另有青浦区 11 个街镇的汇总表 | [自然村和村民小组](data/SETTLEMENTS.md) |
 
@@ -35,7 +42,7 @@
 
 ## 本地运行与校验
 
-仓库已包含生成的数据。用 HTTP 服务打开页面，浏览器直接读取 JSON，在本地检索和绘制 Canvas 地图，不需要地图密钥。
+仓库已包含生成的数据。用 HTTP 服务打开页面。浏览器按城市读取 JSON，使用 DecompressionStream 解压历史图形，在本地检索并用 Canvas 绘图。默认示意图不访问外部图块服务，不需要地图密钥。
 
 ```sh
 python -m http.server 8080 --bind 127.0.0.1
@@ -47,6 +54,8 @@ python -m http.server 8080 --bind 127.0.0.1
 node --check app.js
 node --check map.js
 node --check national.js
+node --check basemap.js
+node tools/check-layers.mjs
 node tools/check-data.mjs
 node tools/check-national.mjs
 node tools/stage.mjs
@@ -63,3 +72,7 @@ node tools/stage.mjs
 ## 许可
 
 原创程序采用 [MIT](LICENSE)。源自 OpenStreetMap 的地图数据库按 ODbL 1.0 提供，署名 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。内地区划归档遵循上游 WTFPL v2。台港澳资料保留各自[来源和授权](data/REGIONS.md)，包括台湾政府开放资料、Taiwan Atlas 的 MIT 许可和香港选举管理委员会的资料声明。政府资料链接及第三方内容保留各自的来源和使用条件。
+
+[历史图形](data/HISTORY.md)包含 [china-village-boundaries](https://github.com/thedavidweng/china-village-boundaries) 的概化成果。上游仅对整理工作采用 CC0，原始出处、各地年份和权利归属尚未核实，仅供个人研究。请勿套用程序的 MIT 许可。
+
+普通地图由 [OpenStreetMap](https://www.openstreetmap.org/copyright) 提供，遵守[图块使用政策](https://operations.osmfoundation.org/policies/tiles/)。卫星影像为 [EOxCloudless](https://cloudless.eox.at/) by [EOX IT Services GmbH](https://eox.at/) (Contains modified Copernicus Sentinel data 2025)，按 [CC BY-NC-SA 4.0](https://cloudless.eox.at/license-non-commercial) 提供。两者都由浏览器按需加载，不随仓库分发。

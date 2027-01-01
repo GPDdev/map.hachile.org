@@ -1,4 +1,5 @@
 // Node 22+. Read-only checks for the distributed files, independent of the current directory.
+import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { bucket, expand, regionIds, shanghai, simple } from '../national.js'
@@ -41,19 +42,52 @@ assert.deepEqual(files('regions').sort(), [...regionIds].sort(), 'Regional files
 const layers = new Set(files('geo'))
 for (const id of layers) assert(id !== shanghai && cityIds.has(id), 'Unexpected map ' + id)
 
+const grids=data('grids')
+const archives=new Set(readdirSync(file('data/history/')))
+for(const f of archives)assert(cityIds.has(f.replace(/\.bin$/,'')),f)
+const sheets=new Set(readdirSync(file('data/survey/')))
+for(const f of sheets)assert(cityIds.has(f.replace(/\.bin$/,'')),f)
+let direct=0,derived=0,villages=0,surveyCount=0,independent=0
 // A missing layer is allowed. A present outline must belong to that city's directory.
 function coverage(id, codes) {
   const mapped = [0, 0, 0]
-  if (id !== shanghai && !layers.has(id)) return mapped
-  const {areas} = data(id === shanghai ? 'atlas' : 'geo/' + id)
+  const grid=grids[id]
+  assert(grid?.length===4 && grid.every(Number.isFinite) && grid[2]>0 && grid[3]<0, 'Grid '+id)
+  const areas=id!==shanghai&&!layers.has(id)?{}:data(id===shanghai?'atlas':'geo/'+id).areas
+  const extra=archives.has(id+'.bin')?JSON.parse(gunzipSync(readFileSync(file('data/history/'+id+'.bin')))):{}
+  assert.equal(Object.keys(extra).length,catalog[id].history)
+  for(const [code,shape] of Object.entries(extra)){
+    assert(!areas[code] && Number.isInteger(shape.s) && shape.s>=0, 'Duplicate or missing source '+code)
+    if(code.length===9){
+      if(id==='8200')assert.equal(shape.s,35)
+      else if(shape.s===44)direct++
+      else { assert(shape.s>=100 && shape.s<158); derived++ }
+    }else{
+      assert(code.length===12 && (id==='7100'?shape.s===80:shape.s<58))
+      if(id!=='7100')villages++
+    }
+    areas[code]=shape
+  }
   for (const [code, {b, c, p}] of Object.entries(areas)) {
     assert(codes.has(code), 'Unknown outline ' + id + '/' + code)
-    if (id === '8200') assert(/^820001\d{3}$/.test(code), 'Expected a Macao parish ' + code)
+    if (id === '8200') assert(/^82000[12]\d{3}$/.test(code), 'Expected a Macao parish or zone ' + code)
     assert(Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) &&
       Array.isArray(c) && c.length === 2 && c.every((v, i) =>
         Number.isFinite(v) && b[i] < b[i + 2] && v >= b[i] && v <= b[i + 2]), 'Invalid bounds ' + code)
     assert(text(p) && p.startsWith('M') && p.endsWith('Z'), 'Invalid outline ' + code)
     mapped[code.length / 3 - 2]++
+  }
+  const [source,rows]=sheets.has(id+'.bin')?JSON.parse(gunzipSync(readFileSync(file('data/survey/'+id+'.bin')))):[null,[]]
+  assert.equal(catalog[id].survey,rows.length)
+  for(const [label,path] of rows){
+    assert(typeof label==='string' && label.length<80 && !/[<>]/.test(label))
+    if(typeof path==='string')assert(path.length===12&&extra[path]?.s===source,'Broken survey reference '+path)
+    else{
+      assert(path.b.length===4 && path.b.every(Number.isFinite) && path.c.length===2 && path.c.every(Number.isFinite))
+      assert(path.p.startsWith('M') && path.p.endsWith('Z') && !path.p.includes('NaN'))
+      independent++
+    }
+    surveyCount++
   }
   return mapped
 }
@@ -114,13 +148,13 @@ for (const id of cityIds) {
   if (regional) assert.deepEqual(counts, regionalCounts[id], 'Region ' + id)
   else counts.forEach((n, i) => { totals[i] += n })
   const mapped = coverage(id, codes)
-  if (id === '7100' || id === '8100') assert.deepEqual(mapped, [places.length, towns, 0], 'Coverage ' + id)
+  if (id === '7100' || id === '8100') assert.deepEqual(mapped, [places.length, towns, id==='7100'?7670:0], 'Coverage ' + id)
   if (id === '8200') {
     assert.deepEqual(raw.districts.map(d => d.towns.length), [7, 26], 'Macao parishes and statistical zones')
-    assert.deepEqual(mapped, [0, 7, 0], 'Macao parish outlines')
+    assert.deepEqual(mapped, [0, 32, 0], 'Macao outlines')
   }
   mapped.forEach((n, i) => { mappedTotals[i] += n })
-  assert.deepEqual(catalog[id], {places, towns, units, mapped}, 'Catalog mismatch ' + id)
+  assert.deepEqual(catalog[id], {places, towns, units, mapped, history:catalog[id].history, survey:catalog[id].survey}, 'Catalog mismatch ' + id)
 }
 assert.deepEqual(totals, [2978, 41351, 620572], 'Mainland directory totals including Shanghai')
 assert.deepEqual(kinds, {street: 9066, town: 21366, township: 8198, community: 124649, village: 487141, other: 11503})
@@ -150,6 +184,7 @@ if (pending.size) {
   const [code, {keys}] = pending.entries().next().value
   throw Error(pending.size + ' incomplete codes, e.g. ' + code + ' missing ' + keys.join(', '))
 }
+console.log({direct,derived,villages,surveyCount,independent,sheets:sheets.size})
 console.log('OK: 372 entries, 3020 first-level records, 42204 second-level records, 628353 local records')
 console.log('OK:', mappedTotals.join('/'), 'outlines by level,', shards.length, 'search shards,', indexed, 'search rows')
 console.log('OK: 8 languages with', langKeys.length, 'matching keys')

@@ -39,7 +39,7 @@ const attrs='https://www.openstreetmap.org/copyright'
 const areas=new Map()
 const places=new Map(),firstLevel=new Map()
 const archiveURL='https://github.com/modood/Administrative-divisions-of-China/tree/c49d495b40ac73eb1a66f6eeae5f8fd10696f035'
-let cityCode,city,baseText,catalog,regional,isSH,viewCounts=false,routeTask=0
+let cityCode,city,baseText,catalog,grids,regional,isSH,viewCounts=false,routeTask=0
 const rawFile=id=>(regionIds.includes(id)?'data/regions/':'data/mainland/')+id
 const regionTitles={
   '7100':['twCounty','twTown','twUnit'],
@@ -116,6 +116,74 @@ function index(){
       ' '+r.n.words+' '+[...r.naturalNames||[],...r.groupNames||[],...r.names||[]].map(n=>roman[n]).join(' ')
   })
 }
+const options={roads:true,labels:true,base:'plain',opacity:100}
+const opacityByMap={plain:100,osm:30,sat:18}
+const historical='https://github.com/thedavidweng/china-village-boundaries'
+const taiwanAtlas='https://github.com/dkaoster/taiwan-atlas'
+const satellite='https://cloudless.eox.at/'
+const sa='https://creativecommons.org/licenses/by-nc-sa/4.0/'
+const eoxCredit=external(satellite,'EOxCloudless')+' by '+external('https://eox.at/','EOX IT Services GmbH')+' (Contains modified Copernicus Sentinel data 2025)'
+async function packed(type,id){
+  const response=await fetch(new URL('data/'+type+'/'+id+'.bin',root))
+  if(!response.ok)throw Error(response.status)
+  const blob=await response.blob()
+  const gzip=(new Uint8Array(await blob.slice(0,2).arrayBuffer()))[0]===31
+  return gzip?await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(await blob.text())
+}
+async function historyData(id,count){
+  const extra=await packed('history',id)
+  if(Object.keys(extra).length!==count)throw Error('Incomplete history')
+  return extra
+}
+async function cityAtlas(place,sh){
+  const id=place.code
+  const [geo,extra]=await Promise.all([
+    data(sh?'data/atlas':'data/geo/'+id),
+    place.history?historyData(id,place.history).catch(()=>null):{}
+  ])
+  Object.assign(geo.areas,extra)
+  geo.grid=grids[id]
+  geo.macau=id==='8200'
+  geo.missing=extra===null
+  geo.derived=Object.values(geo.areas).filter(a=>a.s>=100).length
+  return geo
+}
+function tileState(state){
+  const el=$('#tileState')
+  if(el.dataset.state===state)return
+  el.dataset.state=state
+  el.hidden=!state
+  el.textContent=state==='error'?t.tileFailure:state?t.loading:''
+}
+function syncBase(){
+  const {base,opacity}=options
+  $$('[data-base]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.base===base))
+  $('[data-opt="roads"]').parentNode.hidden=!isSH||base!=='plain'
+  $$('[data-opt]').forEach(input=>input.checked=options[input.dataset.opt])
+  $('#opacity').value=opacity
+  $('#opacityValue').textContent=opacity+'%'
+  const osm=external(attrs,'© OpenStreetMap contributors')
+  const credits=[]
+  if(!regional||city.code==='8200'||base==='osm')credits.push(osm)
+  if(regional&&city.code!=='8200')credits.push(external(atlas?.url||db.url,atlas?.source||db.source))
+  if((city.survey||city.history)&&!atlas?.missing)credits.push(city.code==='7100'?external(taiwanAtlas,'Taiwan Atlas 2021'):external(historical,t.historical))
+  if(base==='sat')credits.push(eoxCredit+' '+external(sa,'CC BY-NC-SA 4.0'))
+  $('#atlas').classList.toggle('satellite',base==='sat')
+  $('.attribution').innerHTML=`<button data-a="info">${t.reference}</button> | ${credits.join(' | ')}`
+}
+function setBase(base){
+  options.base=base
+  options.opacity=opacityByMap[base]
+  syncBase()
+  chart?.toggle('base',base)
+  chart?.toggle('opacity',options.opacity)
+}
+function originTag(code){
+  const s=atlas?.areas[code]?.s
+  if(s==null)return ''
+  const label=s>=100?t.estimate:s===80?'Taiwan Atlas 2021':t.historical
+  return `<button data-a="info" class="originTag">${ico('layers')}${label}</button>`
+}
 async function loadCity(id,task){
   const place=places.get(id),sh=id===shanghai,region=regionIds.includes(id)
   const main=$('main')
@@ -126,7 +194,7 @@ async function loadCity(id,task){
   let bundle
   try{
     bundle=await Promise.all([data(file),
-      place.mapped.some(Boolean)?data(sh?'data/atlas':'data/geo/'+id).catch(()=>null):null,
+      place.mapped.some(Boolean)?cityAtlas(place,sh).catch(()=>null):null,
       ...(sh?['settlements','plans','qingpu'].map(k=>data('data/'+k)):[])])
   }catch(err){
     if(task===routeTask)modal(place.name,`<button data-a="retry" class="primary">${baseText.retry}</button> <button data-a="city">${baseText.choose}</button>`)
@@ -154,17 +222,18 @@ async function loadCity(id,task){
   old.replaceWith(canvas)
   $('#mapTip').hidden=true
   $('#settings').hidden=true
-  $('[data-opt="roads"]').parentNode.hidden=!sh
-  $$('[data-opt]').forEach(input=>input.checked=true)
-  $('.attribution').innerHTML=`<button data-a="info">${t.reference}</button> &nbsp; ${regional
-    ?(id==='8200'?'© <a href="'+attrs+'" target="_blank" rel="noopener">OpenStreetMap contributors</a>':external(geo?.url||db.url,geo?.source||db.source))
-    :'<a href="'+attrs+'" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'}`
-  if(geo)chart=createMap(canvas,geo,areas,t,chooseOnMap,highlight,updateLevel)
+  if(geo?.missing){
+    const mapped=[0,0,0]
+    for(const code of Object.keys(geo.areas))mapped[code.length/3-2]++
+    city={...place,mapped}
+  }
+  syncBase()
+  if(geo)chart=createMap(canvas,geo,areas,t,chooseOnMap,highlight,updateLevel,options,tileState)
   viewCounts=!chart
   return true
 }
 async function start(){
-  [baseText,cities,roman,catalog]=await Promise.all([data('lang/'+lang),data('data/cities'),data('data/roman'),data('data/catalog')])
+  [baseText,cities,roman,catalog,grids]=await Promise.all([data('lang/'+lang),data('data/cities'),data('data/roman'),data('data/catalog'),data('data/grids')])
   t=baseText
   catalogIndex()
   $('#app').innerHTML=`
@@ -186,15 +255,20 @@ async function start(){
         <div id="comparison" hidden></div>
         <button id="view" data-a="view"></button>
         <canvas tabindex="0" aria-label="${t.geo}"></canvas>
-        <div class="layers" role="group" aria-label="${t.base}">${ico('layers')}${['districts','streets','villages'].map((l,i)=>`<button data-l="${i}">${t[l]}</button>`).join('')}</div>
+        <div class="layers" role="group" aria-label="${t.base}">${ico('layers')}${['districts','streets','villages'].map((l,i)=>`<button data-l="${i}">${t[l]}</button>`).join('')}<button hidden data-l="3" title="${t.survey}" aria-label="${t.survey}">${ico('calendar')}<span>${t.survey}</span></button></div>
+        <div id="baseTabs" role="group" aria-label="${t.basemap}">${['plain','osm','sat'].map((k,i)=>`<button data-base="${k}">${ico(['layers','map','world'][i])}${t[k]}</button>`).join('')}</div>
+        <div id="tileState" role="status" hidden></div>
         <div class="mapTools">${btn('menu','layers',t.menu)}${btn('expand','expand',t.expand)}</div>
-        <div id="settings" hidden><b>${t.menu}</b>${['roads','labels'].map(k=>`<label><input type="checkbox" data-opt="${k}" checked>${t[k]}</label>`).join('')}</div>
+        <div id="settings" hidden><b>${t.menu}</b>
+          <label for="opacity">${t.opacity}<output id="opacityValue" for="opacity"></output></label>
+          <input type="range" id="opacity" min="0" max="100" value="100">
+          ${['roads','labels'].map(k=>`<label><input type="checkbox" data-opt="${k}" checked>${t[k]}</label>`).join('')}</div>
         <div id="north" aria-hidden="true">N<svg viewBox="0 0 20 30"><path d="M10 1 2 28 10 23Z" fill="#193e45"/><path d="M10 1 18 28 10 23Z" fill="#fff"/></svg></div>
         <div class="zoom">${btn('reset','reset',t.reset)}<div>${btn('plus','plus',t.in)}${btn('minus','minus',t.out)}</div></div>
         <div id="mapTip" hidden></div>
         <div id="scale"></div>
         <button id="notice" data-a="info" hidden></button>
-        <div class="attribution"><button data-a="info">${t.reference}</button> &nbsp; © <a href="${attrs}" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+        <div class="attribution"></div>
       </section>
     </main>`
   $('#language').onchange=e=>{const k=e.target.value;location.href=root.href+(k==='zh'?'':k+'/')+location.hash}
@@ -214,8 +288,17 @@ async function start(){
     if(row && e.pointerType==='mouse')chart?.preview(row.dataset.hover)
   }
   $('#panel').onpointerout=e=>{if(e.target.closest('[data-hover]'))chart?.preview('')}
+  $('#opacity').oninput=e=>{
+    options.opacity=opacityByMap[options.base]=e.target.valueAsNumber
+    $('#opacityValue').textContent=options.opacity+'%'
+    chart?.toggle('opacity',options.opacity)
+  }
   document.onchange=e=>{
-    if(e.target.dataset.opt)chart?.toggle(e.target.dataset.opt,e.target.checked)
+    if(e.target.dataset.opt){
+      const key=e.target.dataset.opt
+      options[key]=e.target.checked
+      chart?.toggle(key,options[key])
+    }
     if(e.target.id==='kinds'){
       const wanted=e.target.value
       for(const row of document.querySelectorAll('.scroll .row'))row.hidden=!!wanted&&areas.get(row.dataset.code).kind!==wanted
@@ -242,19 +325,32 @@ function highlight(c){
 function updateLevel(l,focus){
   $$('[data-l]').forEach(b=>{
     const i=+b.dataset.l
-    b.hidden=!city.mapped[i]
-    b.textContent=[t.districts,t.streets,t.villages][i]
+    b.disabled=false
+    b.hidden=i===3?!city.survey||atlas.missing:!city.mapped[i]
+    if(i<3)b.textContent=[t.districts,t.streets,t.villages][i]
     b.setAttribute('aria-pressed',i===l)
   })
   const msg=$('#notice')
-  const missing=current.code!==cityCode&&!atlas.areas[current.code]
-  msg.hidden=!missing && city.mapped[l]===[city.places.length,city.towns,city.units][l]
-  msg.innerHTML=ico('info')+(missing?(focus?t.fallback:t.noMatch):(l===2&&!regional?t.coverage:t.mapped+' '+city.mapped[l]+' / '+[city.places.length,city.towns,city.units][l]))
+  if(l===3){
+    msg.hidden=false
+    msg.innerHTML=ico('info')+t.survey+' / '+fmt(city.survey)+' / '+t.unlinked
+    return
+  }
+  const macau=city.code==='8200'
+  const group=macau&&current.code.startsWith('820002')
+  const missing=current.code!==cityCode&&!atlas.areas[current.code]&&!(macau&&current.code.length===6)
+  const total=macau?(group?26:7):[city.places.length,city.towns,city.units][l]
+  const mapped=macau?(group?(atlas.missing?0:25):7):city.mapped[l]
+  const dashed=l===1&&atlas.derived>0
+  msg.hidden=!atlas.missing&&!missing&&!dashed&&mapped===total
+  const legend=dashed?'<span class="dash"></span>'+t.estimate+' &nbsp; ':''
+  msg.innerHTML=ico('info')+(atlas.missing?t.historyError:missing?(focus?t.fallback:t.noMatch):legend+t.mapped+' '+fmt(mapped)+' / '+fmt(total))
 }
 function showComparison(){
   const panel=$('#comparison'),button=$('#view')
   $('#atlas').classList.toggle('countView',viewCounts)
   button.hidden=!chart
+  button.setAttribute('aria-label',viewCounts?t.geo:t.compare)
   button.innerHTML=viewCounts?ico('map')+t.geo:ico('list')+t.compare
   panel.hidden=!viewCounts
   if(!viewCounts)return
@@ -285,7 +381,39 @@ function go(s){
   if(location.hash===hash)route()
   else location.hash=hash
 }
+let sheetTask=0
+async function showSheet(button){
+  const task=++sheetTask,previous=chart
+  button.disabled=true
+  $('#notice').hidden=false
+  $('#notice').textContent=t.loading
+  button.setAttribute('aria-busy','true')
+  try{
+    const [source,rows]=atlas.sheet||await packed('survey',city.code)
+    if(task!==sheetTask||chart!==previous)return
+    if(rows.length!==city.survey)throw Error('Incomplete sheet')
+    atlas.sheet=[source,rows]
+    chart.showSheet(rows)
+  }catch{
+    if(chart===previous&&task===sheetTask){
+      $('#notice').hidden=false
+      $('#notice').textContent=t.historyError
+    }
+  }finally{
+    button.disabled=false
+    button.removeAttribute('aria-busy')
+  }
+}
 function chooseOnMap(code){
+  if(code.startsWith('h')){
+    const i=+code.slice(1)
+    const [label,record]=atlas.sheet[1][i]
+    const match=typeof record==='string'?areas.get(record):null
+    modal(t.survey,`<h3>${esc(label||match?.name||'#'+(i+1))}</h3><p>${t.sheetNote}</p>
+      ${match?`<button class="primary" data-code="${match.code}">${esc(match.name)} ${match.code}</button>`:''}
+      <p>${t.historyNote}</p><div class="refs">${external(historical,t.sourceMap)}</div>`)
+    return
+  }
   if(mode==='geo')return pick(code)
   if($('#atlas').classList.contains('full'))fullscreen()
   go(mode+'//'+code)
@@ -295,6 +423,7 @@ function pick(code){
   go(code===cityCode?address(city.code):'geo/'+code)
 }
 async function route(){
+  sheetTask++
   const task=++routeTask
   if(dialog.open)dialog.close()
   resultQuery='';results=[];lookupId++;clearTimeout(lookupTimer)
@@ -482,6 +611,7 @@ function directory(n){
     <div class="metadata">
     ${regional?'':`<button class="code" data-a="copy" title="${t.copy}">${n===areas.get(cityCode)?displayCode():n.code}${ico('copy')}</button>`}
     <button class="stamp" data-a="info" title="${t.about}">${ico('calendar')}${esc(db.asOf)}</button></div>
+    ${originTag(n.code)}
     ${leaf?'':summary(n)}
     ${related}
     </div>`+(leaf?unitCard(n,r):`
@@ -498,8 +628,8 @@ function unitCard(n,r){
     <p>${esc(address.join(' / '))}</p>
     ${r.map(x=>recordBody(x)).join('')}
     ${n.code==='350527'?'<button class="primary" data-code="'+cityKinmen()+'">'+esc(places.get('7100').name)+' / 金門縣</button>':''}
-    <div class="noticeBox">${ico('info')}${!area?(n.path.some(p=>atlas?.areas[p.code])?t.fallback:t.noOutline):t.mapNote}</div>
-    <div class="links">${external(url,t.lookup)}${area?.id?external('https://www.openstreetmap.org/relation/'+area.id,t.sourceMap):''}${external(db.url,regional?db.source:t.archive)}</div>
+    <div class="noticeBox">${ico('info')}${!area?(n.path.some(p=>atlas?.areas[p.code])?t.fallback:t.noOutline):area.s===80?t.twHistory:area.s!=null?t.historyNote:t.mapNote}</div>
+    <div class="links">${external(url,t.lookup)}${area?.s!=null?external(area.s===80?taiwanAtlas:historical,t.sourceMap):area?.id?external('https://www.openstreetmap.org/relation/'+area.id,t.sourceMap):''}${external(db.url,regional?db.source:t.archive)}</div>
     </div>`
 }
 const recordType=r=>r.village?t.rural:r.type==='plan'?t.planType:t[r.type]
@@ -583,8 +713,13 @@ function info(){
     <h3>${t.mapped} <em>${shapeSource?'':'OSM 2026-12-31'}${city.code==='5001'?' / 江北区、渝北区 2023-06-30':''}</em></h3>
     <p>${t.mapNote} ${t.coast}</p>
     <p class="numbers">${coverage.join(' &nbsp; ')}</p>
+    ${city.survey?`<p><b>${t.survey} ${fmt(city.survey)}</b> ${t.sheetNote}</p>`:''}
+    ${city.history||city.survey?`<p>${city.code==='7100'?t.twHistory:t.historyNote}</p>
+    <div class="refs">${external(city.code==='7100'?taiwanAtlas:historical,t.sourceMap)}${external(repo+'/blob/main/data/HISTORY.md',t.sources)}</div>`:''}
     <div class="outlineList">${local.map(n=>`<button data-code="${n.code}">${esc(n.name)} ${n.children.filter(u=>atlas.areas[u.code]).length}/${n.children.length}</button>`).join('')}</div>
     <div class="refs">${shapeSource?external(atlas?.url||db.url,atlas?.source||db.source):external(attrs,'© OpenStreetMap contributors (ODbL)')}${isSH?external('https://shanghai.tianditu.gov.cn/map/data/standardMap/上海市标准地图/17-上海市行政区划示意图.pdf',t.official):''}</div>
+    <h3>${t.basemap}</h3><p>${t.tileNote}</p>
+    <div class="refs">${external(attrs,'© OpenStreetMap contributors')}${eoxCredit}${external(sa,'CC BY-NC-SA 4.0')}</div>
     <h3>${t.plan} / ${t.rural}</h3><p>${isSH?t.limits:t.noArchive} ${t.chinese}</p>
     <div class="refs">${external(repo+'#readme',t.sources)}${external(repo+'/issues',t.feedback)}</div>`)
 }
@@ -650,6 +785,7 @@ function click(e){
   if(!e.target.closest('#settings,[data-a="menu"]'))$('#settings').hidden=true
   if(!b)return
   const v=b.dataset
+  if(v.base)return setBase(v.base)
   if(v.tab)return go(v.tab==='geo'?address(city.code):v.tab+(isSH?'':'//'+cityCode))
   if(v.code)return pick(v.code)
   if(v.city)return go(address(v.city))
@@ -660,7 +796,8 @@ function click(e){
     openItem(...v.doc.split('/'));return
   }
   if(v.f!=null){filter=v.f;render();return}
-  if(v.l!=null){level=+v.l;chart?.set(current.code,level,false);return}
+  if(v.l==='3')return showSheet(b)
+  if(v.l!=null){sheetTask++;level=+v.l;chart?.set(current.code,level,false);return}
   switch(v.a){
     case 'back':pick(current.parent.code);break
     case 'copy':copy(displayCode());break

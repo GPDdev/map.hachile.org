@@ -152,6 +152,11 @@ def write_layer(prefix, features, attribution, url):
 
 
 def hong_kong(folder):
+    from pyproj import Transformer
+    from shapely.ops import transform
+    wgs = Transformer.from_crs(2326, 4326, always_xy=True)
+    k = math.pi * 6371008.8 / 1800
+    kx = k * math.cos(math.radians(22.35))
     entries = json.loads(read_file(folder, 'dcca2019.json'))
     groups = {name: {} for name in HK_NAMES.values()}
     geometry = {}
@@ -160,8 +165,9 @@ def hong_kong(folder):
         name = row['CNAME'].strip()
         groups[district][name] = []
         geom = shape(row['json_geometry'])
-        # Hong Kong 1980 Grid (EPSG:2326), local offset and inverted northing.
-        geometry[(district, name)] = affine_transform(geom, [.1, 0, 0, -.1, -79900, 84800])
+        # Convert the Hong Kong 1980 Grid into the same geographic frame as tiles.
+        geom = transform(wgs.transform, geom)
+        geometry[(district, name)] = affine_transform(geom, [kx, 0, 0, -k, -113.8*kx, 22.6*k])
     if len(geometry) != 452:
         raise ValueError('Unexpected 2019 constituency count')
     source = '© 香港特別行政區政府、選舉管理委員會，2019年區議會一般選舉選區分界'

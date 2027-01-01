@@ -1,3 +1,4 @@
+import {createBasemap} from './basemap.js'
 // Local projected coordinates, 1 drawing unit ≈ 10 m. Shapes are for reference.
 export const paints = ['#f5bfa9','#edcca0','#cadea8','#b7d5ed','#d4c3e4','#9bdbcc','#b6d6b0','#a8d7c9','#a9cde6','#bcd998','#f5d79f','#efc1aa','#c3bce4','#a1d7db','#b8dba9','#9dd5bc']
 const districtAnchors = {
@@ -8,7 +9,7 @@ const districtAnchors = {
 const offsets = {'310101':[24,4],'310104':[-20,13],'310105':[-23,3],
  '310106':[-15,-14],'310107':[-37,-5],'310109':[23,-2],'310110':[25,-16]}
 const clip=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
-export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
+export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh, options, status){
   const g=canvas.getContext('2d'), areas=atlas.areas
   const sh=Boolean(atlas.land)
   const path=d=>d?new Path2D(d):new Path2D()
@@ -16,19 +17,33 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
   const full=sh?[8100,1420,20100,14660]:[Math.min(...extent.map(b=>b[0])),Math.min(...extent.map(b=>b[1])),Math.max(...extent.map(b=>b[2])),Math.max(...extent.map(b=>b[3]))]
   let disposed=false
   const land=path(atlas.land),rivers=path(atlas.rivers),water=path(atlas.water)
+  let sheet=null,viewingSheet=false
+  const activeShapes=()=>viewingSheet?sheet:shapes
   const shapes=Object.entries(areas).map(([code,a])=>{
     a.node=nodes.get(code);a.path=path(a.p);a.l=code.length/3-2
     a.size=(a.b[2]-a.b[0])*(a.b[3]-a.b[1]);return a
   }).sort((a,b)=>a.l-b.l||b.size-a.size)
-  let detail,w,h,dpr,cx,cy,z,minZ,focus,active,level=0,frame,animation=0,hit=[],opt={roads:true,labels:true},hovered=''
+  let detail,w,h,dpr,cx,cy,z,minZ,focus,active,level=0,frame,animation=0,hit=[],opt={...options},hovered=''
   const tooltip=document.querySelector('#mapTip')
   const scale=document.querySelector('#scale')
+  const isShown=a=>!atlas.macau||a.node.code.startsWith(active?.startsWith('820002')?'820002':'820001')
   const visible=a=>a.b[0]<cx+w/(2*z)&&a.b[2]>cx-w/(2*z)&&a.b[1]<cy+h/(2*z)&&a.b[3]>cy-h/(2*z)
   const screen=([x,y])=>[(x-cx)*z+w/2,(y-cy)*z+h/2]
   const world=([x,y])=>[(x-w/2)/z+cx,(y-h/2)/z+cy]
   const request=()=>{if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
+  const raster=createBasemap(atlas.grid,request,status)
   const fill=(p,color)=>{g.fillStyle=color;g.fill(p,'evenodd')}
   const stroke=(p,color,width)=>{g.strokeStyle=color;g.lineWidth=width/z;g.stroke(p)}
+  function showSheet(rows){
+    if(!sheet)sheet=rows.map(([label,record],index)=>{
+      const src=typeof record==='string'?areas[record]:record
+      const code='h'+index
+      const name=label||(typeof record==='string'?src.node.name:'#'+(index+1))
+      const node={code,name,children:[],i:index,j:0}
+      return {node,b:src.b,c:src.c,path:src.path||path(src.p),l:2,size:(src.b[2]-src.b[0])*(src.b[3]-src.b[1])}
+    })
+    viewingSheet=true;level=2;active='';focus=null;clear();request();refresh(3)
+  }
   function draw(){
     frame=0
     if(!w||!h||!z)return
@@ -38,31 +53,35 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
       g.fillStyle='#c3d1c95c'
       for(let i=12;i<w;i+=23)for(let j=12;j<h;j+=23)g.fillRect(i,j,1.3,1.3)
     }
+    const overlay=opt.base!=='plain' && raster.draw(g,cx,cy,z,w,h,dpr,opt.base)>0
     g.save()
     g.translate(w/2,h/2);g.scale(z,z);g.translate(-cx,-cy)
     g.lineJoin=g.lineCap='round'
-    fill(land,'#f1f0e8')
-    const shown=shapes.filter(a=>a.l<=level && visible(a))
+    if(!overlay)fill(land,'#f1f0e8')
+    const shown=activeShapes().filter(a=>a.l<=level && visible(a) && isShown(a))
     const ds=shown.filter(a=>a.l===0)
     const picked=a=>a.node.code===active || a.node.code===hovered
+    const alpha=opt.opacity/100
+    g.globalAlpha=alpha
     for(const a of ds){
-      fill(a.path,level===0?paints[a.node.i%paints.length]:'#eaeade')
+      if(!overlay || level===0)fill(a.path,level===0?paints[a.node.i%paints.length]:'#eaeade')
     }
     for(const a of shown){
       if(!a.l || (a.l===1 && level===2))continue
       fill(a.path,paints[(a.node.i*7+a.node.j*3)%paints.length])
     }
-    if(level===2)for(const a of shown)if(a.l===1) {
-      g.globalAlpha=.17;fill(a.path,paints[a.node.i%paints.length]);g.globalAlpha=1
+    if(level===2&&!overlay)for(const a of shown)if(a.l===1) {
+      g.globalAlpha=alpha*.17;fill(a.path,paints[a.node.i%paints.length])
     }
-    if(focus && focus.l<=level){
+    g.globalAlpha=1
+    if(!overlay && focus && focus.l<=level){
       g.save()
       const mask=new Path2D(focus.path)
       mask.rect(cx-w/z,cy-h/z,2*w/z,2*h/z)
       fill(mask,'#f8faf67a');g.restore()
     }
-    for(const a of shown)if(picked(a)) fill(a.path,a.node.code===hovered?'#04826840':'#03756122')
-    if(opt.roads && detail){
+    for(const a of shown)if(picked(a)&&(alpha||a.node.code===hovered))fill(a.path,a.node.code===hovered?'#04826840':'#03756122')
+    if(!overlay && opt.roads && detail){
       const strength=clip(z/.22,.52,1)
       g.globalAlpha=strength
       for(let i=2;i>=0;i--){
@@ -72,19 +91,39 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
       }
       g.globalAlpha=1
     }
+    if(sh&&!overlay){
     g.save();g.clip(land,'evenodd')
     if(opt.roads)fill(water,'#b4dae9')
     if(opt.roads && z>.085 && detail){fill(detail.lakes,'#b4dae9');stroke(detail.streams,'#8fc8dd8c',clip(z*2,.55,3))}
     if(opt.roads)stroke(rivers,'#89c2dbaf',clip(z*4,.75,3))
     g.restore()
-    for(const a of shown)if(a.l!==0){
-      if(a.l===2){stroke(a.path,'#54857f',1.55);stroke(a.path,'#ffffff',.8)}
-      else stroke(a.path,level===1?'#ffffffec':'#76938b',level===1?1.15:.85)
     }
-    for(const a of ds){stroke(a.path,'#ffffffed',2.15);stroke(a.path,'#476961b8',.82)}
-    for(const a of [focus,areas[hovered]])if(a){
-      stroke(a.path,'#fffcf3',3.8)
-      stroke(a.path,'#067660',2.3)
+    const sat=overlay&&opt.base==='sat'
+    for(const a of shown)if(a.l!==0){
+      const estimated=a.s>=100
+      if(estimated)g.setLineDash([4/z,3/z])
+      // Reduce fine strokes at city scale so thousands of small parcels
+      // don't obscure the background. Selected borders stay prominent.
+      const weight=a.l===2?clip(Math.sqrt(a.size)*z/20,.24,1):1
+      if(overlay){
+        if(weight>.55)stroke(a.path,sat?'#132827be':'#fff9',a.l===2?2.2*weight:2.7)
+        stroke(a.path,sat?(a.l===2?'#63eee1':'#ffe09a'):(a.l===2?'#096f77':'#703c89'),a.l===level?1.25*weight:.85)
+      }else if(a.l===2){
+        stroke(a.path,'#54857f',1.55*weight)
+        if(alpha>.5)stroke(a.path,'#ffffff',.8*weight)
+      }else stroke(a.path,estimated||alpha<=.5?'#516f73':level===1?'#ffffffec':'#76938b',level===1?1.15:.85)
+      if(estimated)g.setLineDash([])
+    }
+    for(const a of ds){
+      stroke(a.path,sat?'#16323cb0':'#ffffffed',overlay?3:2.15)
+      stroke(a.path,sat?'#fcfcff':overlay?'#174047':'#476961b8',overlay?1.65:.82)
+    }
+    const targetArea=viewingSheet?(hovered.startsWith('h')?sheet[+hovered.slice(1)]:null):areas[hovered]
+    for(const a of [focus,targetArea])if(a){
+      if(a.s>=100)g.setLineDash([6/z,3/z])
+      stroke(a.path,sat?'#122f36':'#fffcf3',4.2)
+      stroke(a.path,sat?'#f7ff54':'#067660',2.5)
+      g.setLineDash([])
     }
     g.restore()
     hit=[]
@@ -123,7 +162,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
       const factor=clip((.16-z)/.1,0,1)
       const move=off?off.map(v=>v*factor*(small ? .78 : 1)):[0,0]
       const size=level===0?(off?(small?10.5:12):(small?12:15)):(small?11:13)
-      if(level && Math.sqrt(a.size)*z<22)continue
+      if(a!==focus&&level && Math.sqrt(a.size)*z<22)continue
       label(node.name,pt,size,code===active?'#005a49':'#233c46',level===0?650:540,move,code)
     }
     if(focus && !names.some(a=>a.node.code.startsWith(focus.node.code))){
@@ -135,12 +174,12 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
         label(n.name,districtAnchors[n.code]||a.c,12,'#546663',550,[0,0],n.code)
       }
     }
-    if(sh&&z<.18&&!small){
+    if(sh&&opt.base==='plain'&&z<.18&&!small){
       for(const [name,x,y] of [[t.yangtze,16650,6070],[t.bay,14900,14400],[t.sea,20950,10300]]){
         label(name,[x,y],small?11:15,'#598ba4',500,[0,0],'','#ffffff33')
       }
     }
-    if(detail && z>.38) for(const [n,x,y] of detail.places) label(n,[x,y],11,'#53635d',400)
+    if(opt.base==='plain' &&detail && z>.38) for(const [n,x,y] of detail.places) label(n,[x,y],11,'#53635d',400)
   }
   function center(animate=true){
     if(!w||!h)return
@@ -184,7 +223,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     const target=hit.find(([a,b,u,v])=>Math.abs(a-px)<=u&&Math.abs(b-py)<=v)
     if(target)return target[4]
     g.save();g.resetTransform()
-    const a=shapes.findLast(a=>a.l<=level&&a.b[0]<=x&&x<=a.b[2]&&a.b[1]<=y&&y<=a.b[3]&&g.isPointInPath(a.path,x,y,'evenodd'))
+    const a=activeShapes().findLast(a=>a.l<=level&&isShown(a)&&a.b[0]<=x&&x<=a.b[2]&&a.b[1]<=y&&y<=a.b[3]&&g.isPointInPath(a.path,x,y,'evenodd'))
     g.restore();return a?.node.code||''
   }
   function highlight(code){if(hovered!==code){hovered=code;request();hover(code)}}
@@ -219,7 +258,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     highlight(code);canvas.style.cursor=code?'pointer':'grab'
     tooltip.hidden=!code
     if(!code)return
-    const n=nodes.get(code)
+    const n=viewingSheet?sheet[+code.slice(1)].node:nodes.get(code)
     tooltip.textContent=n.name+(n.children.length?'  /  '+n.children.length+' '+(code.length===6?t.streets:t.units):'')
     tooltip.style.left=clip(p[0]+15,8,w-tooltip.offsetWidth-8)+'px'
     tooltip.style.top=(p[1]>60?p[1]-46:p[1]+22)+'px'
@@ -247,13 +286,15 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     request()
   }).catch(()=>{})
   return {
+    showSheet,
     set(code,l,fit=true){
+      viewingSheet=false
       active=code;level=l;hovered='';tooltip.hidden=true
       while(code&&!areas[code])code=code.slice(0,-3)
       focus=areas[code];if(fit)center()
       request();refresh(level,focus?.node.code)
     },
-    destroy(){disposed=true;observer.disconnect();stop();cancelAnimationFrame(frame)},
-    preview:highlight, zoom, center, toggle(key,enabled){opt[key]=enabled;request()}
+    destroy(){disposed=true;raster.destroy();observer.disconnect();stop();cancelAnimationFrame(frame)},
+    preview:highlight, zoom, center, toggle(key,enabled){if(key==='base')raster.clear();opt[key]=enabled;request()}
   }
 }

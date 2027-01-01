@@ -1,4 +1,5 @@
 // Generate the small cross-city directory and prefix shards. No runtime database.
+import {gunzipSync} from 'node:zlib'
 import {mkdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {bucket, simple, regionIds, shanghai} from '../national.js'
@@ -26,6 +27,12 @@ for(const province of regions)for(const city of province.cities){
   const raw=read(source)
   const atlas=sh?'atlas':'geo/'+id
   const geo=existsSync(atlas+'.json')?read(atlas).areas:{}
+  const history='history/'+id+'.bin'
+  const extra=existsSync(history)?JSON.parse(gunzipSync(readFileSync(history))):{}
+  for(const code of Object.keys(extra)){
+    if(geo[code])throw Error('Duplicate outline '+id+' '+code)
+    geo[code]=extra[code]
+  }
   const places=[],codes=new Set()
   let towns=0,units=0
   const aliases=raw.aliases||{}
@@ -50,7 +57,9 @@ for(const province of regions)for(const city of province.cities){
     if(!codes.has(code))throw Error('Unknown outline '+id+' '+code)
     mapped[code.length/3-2]++
   }
-  catalog[id]={places,towns,units,mapped}
+  const sheet='survey/'+id+'.bin'
+  const survey=existsSync(sheet)?JSON.parse(gunzipSync(readFileSync(sheet)))[1].length:0
+  catalog[id]={places,towns,units,mapped,history:Object.keys(extra).length,survey}
 }
 mkdirSync('search',{recursive:true})
 for(const [key,rows] of shards)write('search/'+key,rows)

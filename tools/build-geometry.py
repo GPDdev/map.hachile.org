@@ -240,10 +240,15 @@ def write(cities, matched, dest, factor=0.7):
                 raise ValueError(f'No selector entry for {code}')
             groups[city][code] = polygon
     counts, lengths = Counter(), Counter()
+    unit = math.pi * 6371008.8 / 1800
+    grids = {'3101': [120, 32, 9520, -11120]}
+    for key, lon, lat, mid in [('7100',118,27,24),('8100',113.8,22.6,22.35),('8200',113.5,22.25,22.16)]:
+        grids[key] = [lon, lat, unit * math.cos(math.radians(mid)), -unit]
     for city, group in sorted(groups.items()):
         west, south, east, north = shp.total_bounds(list(group.values()))
         origin = np.array([west, north])
         scale = np.array([11132 * math.cos(math.radians((north + south) / 2)), -11132])
+        grids[city] = [*origin, *scale]
         areas = {}
         for code, g in sorted(group.items()):
             # Local metric grid units of ten metres.
@@ -255,6 +260,7 @@ def write(cities, matched, dest, factor=0.7):
                 lengths[len(code)] += len(item['p'])
         (dest / (city + '.json')).write_text(
             json.dumps({'areas': areas}, separators=(',', ':')), encoding='utf8')
+    (dest.parent / 'grids.json').write_text(json.dumps(grids, sort_keys=True, separators=(',', ':')) + '\n', encoding='utf8')
     print('Cities', len(groups), 'polygons', counts, 'path bytes', lengths,
           'missing cities', sorted(cities - groups.keys()), flush=True)
 

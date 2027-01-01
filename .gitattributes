@@ -1,1 +1,3 @@
 * text=auto eol=lf
+data/history/*.bin binary
+data/survey/*.bin binary

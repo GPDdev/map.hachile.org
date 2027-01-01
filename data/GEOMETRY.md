@@ -2,7 +2,9 @@
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。本文列出的 368 个 `geo/<cityCode>.json` 文件组成 OpenStreetMap 的衍生数据库，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。下载或再利用这些几何数据时请保留署名和许可说明。地图展示请参照 [OSMF 署名指南](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)。源代码的许可与数据许可分开。
 
-## 覆盖
+## OSM 基础轮廓覆盖
+
+下表只统计 OSM 数据。补充的独立历史图形、乡镇估算范围以及单独的历史图层见 [HISTORY.md](HISTORY.md)。
 
 范围按 [cities.json](cities.json) 中除上海和港澳台外的入口统计。上海单列，见 [MAP.md](MAP.md)。每座城市独立加载，轮廓仅用于浏览，不能据此认定法定界线、量算面积或定位门牌。
 
@@ -41,4 +43,4 @@ python -m pip install osmium==4.4.0 shapely==2.2.0 numpy==2.2.6
 python tools/build-geometry.py ../.tmp/sh-map/national/china.pbf ../.tmp/sh-map/division ../.tmp/sh-map/geo/cache
 ```
 
-首次构建先反查关系引用的道路与节点，再将几何缓存到 `boundaries.osm.pbf` 和 `boundaries.sqlite`。脚本通过 Overpass 下载两组定时补充数据并缓存为 `coastal.json` 和 `chongqing.json`。使用不同快照时须重新核对匹配和统计，并更换缓存目录。可传 `--output` 指定单独的比对目录。地图浏览端无需连接第三方服务。
+首次构建先反查关系引用的道路与节点，再将几何缓存到 `boundaries.osm.pbf` 和 `boundaries.sqlite`。脚本通过 Overpass 下载两组定时补充数据并缓存为 `coastal.json` 和 `chongqing.json`。使用不同快照时须重新核对匹配和统计，并更换缓存目录。可传 `--output` 指定单独的比对目录。默认示意图无需连接第三方服务。切换普通地图或卫星影像后，浏览器按可见范围加载外部图块。
