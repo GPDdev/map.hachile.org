@@ -272,3 +272,98 @@ td button{color:var(--teal);font-weight:550}
 .outlineList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
 .outlineList button{padding:6px 9px;font-size:13px;color:var(--teal);background:var(--pale);border-radius:6px}
 .outlineList button:hover{background:#cdece2}
+/* National directory and comparable counts */
+main{position:relative}
+main.busy::after{content:attr(data-loading);position:absolute;inset:0;display:grid;place-items:center;color:var(--teal);background:#f8fbfacf;z-index:9}
+.city{gap:6px}
+.city small{font-weight:450;color:#5a7570;margin-right:2px}
+.city small::after{content:"/";margin-left:8px;color:#abc0bc}
+.city span{max-width:min(17vw,236px);text-overflow:ellipsis;overflow:hidden}
+.remote>svg:first-child{color:#228873}
+.metadata .stamp:first-child{border:0;padding:0}
+dialog:has(#cities){width:min(750px,94vw)}
+.body:has(#cities){display:flex;flex-direction:column;padding:17px 20px 0;overflow:hidden}
+.body:has(#cities) .searchBox{flex:none;position:static;box-shadow:none}
+#cities{display:flex;min-height:0;overflow:hidden;height:min(58dvh,550px);margin-top:16px}
+.provinceList,#byProvince,.cityHits{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#cfddd8 transparent;scrollbar-width:thin}
+.provinceList{flex:0 0 170px;position:relative;border-right:1px solid var(--line);padding-right:9px}
+.provinceList button{width:100%;font-size:14px;text-align:left;justify-content:space-between;padding:10px 10px;border-radius:6px;margin-bottom:3px;line-height:1.3}
+.provinceList svg{width:13px}
+.provinceList button[aria-pressed=true]{background:#e6f4ee;color:var(--teal);font-weight:650}
+.provinceList button:hover{background:#f2f7f6}
+#byProvince{flex:1;min-width:0;padding:0 9px 24px 19px}
+#byProvince h3{margin:6px 0 11px;font-weight:650}
+#byProvince h3 em{margin-left:6px}
+#byProvince .cityGrid{margin-bottom:24px}
+#byProvince .cityGrid button{height:100%;border:1px solid transparent}
+#byProvince .cityGrid button.selected{border-color:#8acbb3}
+#byProvince .cityGrid small{margin-top:5px;font-variant-numeric:tabular-nums}
+.cityHits{width:100%}
+.cityHits .row{padding-left:12px}
+.attribution{max-width:min(75%,560px)}
+.attribution a{display:inline}
+.attribution svg{display:none}
+#view{position:absolute;right:115px;top:20px;border-radius:9px;box-shadow:var(--shadow);background:#fff;color:#405e57;font-size:13px;max-width:170px;padding:0 12px;height:43px;line-height:1.15}
+#view:hover{color:var(--teal);background:#f5fbf9}
+#atlas.countView>div:not(#comparison):not(.mapTools),.countView #notice,.countView [data-a=menu],.countView canvas{visibility:hidden;pointer-events:none}
+.countView [data-a=menu]{display:none}
+#comparison{inset:0;display:flex;flex-direction:column;background:#f1f5f2;padding:26px 5% 30px}
+.compareTitle{padding:0 0 16px;min-height:80px;flex:none}
+.compareTitle>div:first-child{max-width:calc(100% - 207px)}
+.compareTitle h2{margin-top:5px;font-size:23px}
+.compareTitle h2 em{display:inline-block;font-size:14px;margin-left:4px}
+.countKey{display:flex;flex-wrap:wrap;gap:7px 18px;font-size:13px;color:#45655d;margin-top:15px}
+.countKey span{display:flex;align-items:center;gap:5px}
+.countKey i{width:10px;height:10px;border-radius:3px}
+.countView #view{right:74px}
+.bars{background:#ffffffd9;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;border-radius:12px;padding:8px 0}
+.barRow{width:100%;display:grid;grid-template-columns:minmax(85px,26%) auto minmax(36px,8%);text-align:left;gap:16px;padding:13px 20px;align-items:center;justify-content:stretch;font-size:14px;border-bottom:1px solid #e8efea}
+.barRow:hover{background:#e5f5ee}
+.track{display:flex;height:13px;border-radius:3px;background:#eff4f1;overflow:hidden}
+#comparison .community{background:#218d78}
+#comparison .village{background:#edb263}
+#comparison .other{background:#9eb5ca}
+.barRow b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1180px){.city small{display:none}}
+@media(max-width:1060px){#view{right:15px;top:auto;bottom:195px;max-width:120px;height:36px}.countView #view{top:20px;right:66px}}
+@media(max-width:880px){
+ .city small{display:inline}.city span{max-width:33vw}
+ #view{top:52px;left:11px;bottom:auto;right:auto;height:33px;font-size:11px;padding:0 8px;max-width:105px}
+ .countView #view{right:55px;left:auto;top:11px;height:36px}
+ #comparison{padding:11px 12px}
+ .compareTitle{min-height:0;padding:0 0 9px}
+ .compareTitle h2{font-size:16px;margin:0}
+ .compareTitle h2 em{font-size:11px}
+ .compareTitle small{font-size:11px;line-height:1.35;display:block}
+ .compareTitle>div:first-child{max-width:calc(100% - 157px)}
+ .countKey{font-size:11px;margin-top:6px;gap:4px 9px}
+ .barRow{font-size:12px;padding:9px 12px;gap:8px}
+ .track{height:10px}
+ .attribution{max-width:72%;font-size:9px}
+ .body:has(#cities){padding:12px 12px 0}
+ #cities{margin-top:12px;height:62dvh}
+ .provinceList{flex-basis:29%;padding-right:4px}
+ .provinceList button{padding:11px 6px;font-size:13px}
+ .provinceList svg{display:none}
+ #byProvince{padding-left:11px;padding-right:1px}
+ .cityGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #byProvince .cityGrid button{font-size:13px;padding:9px}
+ .cityHits .row{padding:10px 8px}
+}
+@media(max-width:580px){
+ .city small{display:none}
+ .city span{max-width:clamp(62px,26vw,133px)}
+ .city{background:#ebf7f2;color:var(--teal);font-size:13px;border:0;border-radius:7px;gap:2px;padding:5px 6px}
+ .city svg:last-child{color:var(--teal)}
+ .options{flex:none}
+ .metadata{height:auto;min-height:29px}
+ .heading{float:none}
+ .intro{position:relative}
+ .intro:not(:has(.trail)) .heading{max-width:calc(100% - 145px)}
+ .intro .metadata{position:absolute;right:15px;bottom:auto;top:11px}
+ .intro:has(.trail) .heading{max-width:100%;padding-right:96px}
+ .intro:has(.trail) .metadata{top:auto;margin-top:-29px}
+ .intro h1,.heading h1{overflow-wrap:anywhere}
+ .heading button:last-child{flex:none}
+}
+@media(max-width:385px){.city span{max-width:19vw}.heading{gap:0}.intro:not(:has(.trail)) .heading{max-width:calc(100% - 127px)}}

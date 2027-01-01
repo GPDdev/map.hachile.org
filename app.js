@@ -1,3 +1,4 @@
+import {expand,shanghai,regionIds,simple,bucket,nodeByCode,districtOf} from './national.js'
 import {createMap, paints} from './map.js'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const root=new URL('./',import.meta.url), lang=document.documentElement.dataset.locale
@@ -36,13 +37,46 @@ const btn=(action,icon,title,label='')=>`<button type="button" data-a="${action}
 const external=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ico('external')}</a>`
 const attrs='https://www.openstreetmap.org/copyright'
 const areas=new Map()
-const cityCode='310000'
+const places=new Map(),firstLevel=new Map()
+const archiveURL='https://github.com/modood/Administrative-divisions-of-China/tree/c49d495b40ac73eb1a66f6eeae5f8fd10696f035'
+let cityCode,city,baseText,catalog,regional,isSH,viewCounts=false,routeTask=0
+const rawFile=id=>(regionIds.includes(id)?'data/regions/':'data/mainland/')+id
+const regionTitles={
+  '7100':['twCounty','twTown','twUnit'],
+  '8100':['district','hkArea'],
+  '8200':['moCat','moArea']
+}
+const markers=id=>regionTitles[id]||['county','townUnits','units']
+function labels(id){
+  const [d,s,u]=markers(id).map(k=>baseText[k])
+  if(regionIds.includes(id))return {...baseText,district:d,districts:d,streets:s,units:u||s,villages:u||s,dir:d,tdir:s,udir:u||s}
+  if(id===shanghai)return baseText
+  return {...baseText,district:d,districts:d,dir:baseText.counties}
+}
+function address(id){return id===shanghai?'geo/310000':'city/'+id}
+const official=id=>(['1101','1201','3101','5001'].includes(id)?id.slice(0,2):id).padEnd(6,'0')
+function target(page,code){
+  if(/^(11|12|31|50)0000$/.test(code))return code.slice(0,2)+'01'
+  if(page==='city'&&places.has(code))return code
+  if(code?.startsWith('c')&&places.has(code.slice(1)))return code.slice(1)
+  const fromDistrict=firstLevel.get(districtOf(code||''))?.id
+  if(fromDistrict)return fromDistrict
+  if(/^\d{4}00$/.test(code)&&places.has(code.slice(0,4)))return code.slice(0,4)
+  return shanghai
+}
+function catalogIndex(){
+  cities.forEach(p=>p.cities.forEach(c=>{
+    const meta=catalog[c.code]
+    if(!meta)return
+    places.set(c.code,{...c,province:p.name,...meta})
+    for(const [code,name,py,alias] of meta.places)firstLevel.set(code,{id:c.code,name,py,alias,code})
+  }))
+}
 let t,db,cities,records,plans,qp,atlas,roman,chart,current,mode,level,filter='',district='',count=60,lastToast
 const dialog=$('#dialog')
 const stats=n=>n.children.filter(c=>c.kind!=='other')
 const live=(t,n)=>n.filter(i=>i.kind===t).length
 const fmt=n=>n.toLocaleString('en')
-const simple=s=>s.toLowerCase().replace(/[\s'’\-]/g,'').replaceAll('區','区').replaceAll('鎮','镇').replaceAll('鄉','乡').replaceAll('東','东').replaceAll('灣','湾').replaceAll('閔','闵').replaceAll('楊','杨')
 const match=(n,q)=>simple(n).includes(q)||roman[n]?.includes(q)
 const findPlace=r=>db.districts.find(d=>d.name===r.district)
 const rowNode=r=>{
@@ -51,10 +85,11 @@ const rowNode=r=>{
   return unit||town||d||areas.get(cityCode)
 }
 function index(){
-  const city={name:'上海市',code:cityCode,children:db.districts,kind:'city'}
-  areas.set(cityCode,city)
+  areas.clear()
+  const rootNode={name:city.name,code:cityCode,children:db.districts,kind:'city'}
+  areas.set(cityCode,rootNode)
   db.districts.forEach((d,i)=>{
-    d.children=d.towns;d.parent=city;d.i=i;d.j=0;d.kind='district'
+    d.children=d.towns;d.parent=rootNode;d.i=i;d.j=0;d.kind='district'
     areas.set(d.code,d)
     d.towns.forEach((n,j)=>{
       Object.assign(n,{children:n.units,parent:d,i,j})
@@ -70,9 +105,10 @@ function index(){
     n.unitsBelow=n.code.length===12?[n]:n.children.flatMap(c=>c.unitsBelow)
   }
   for(const n of areas.values()){
-    n.title=n.code===cityCode?t.city:n.name
+    n.title=isSH&&n.code===cityCode?t.city:n.name
+    n.py ||= roman[n.name]||''
     n.path=n.parent?[...n.parent.path,n]:[n]
-    n.words=simple(n.path.map(i=>i.name).join(''))+' '+n.path.map(i=>roman[i.name]).join('')+' '+n.code
+    n.words=simple(n.path.map(i=>i.name).join(''))+' '+n.path.map(i=>i.py).join('')+' '+(regional?'':n.parent?n.code:official(city.code))+' '+simple(n.path.map(i=>i.alias||i.name).join(''))
   }
   for(const group of [plans,records])group.forEach((r,i)=>{
     r.n=rowNode(r);r.id=(group===records?'rural':'plan')+'/'+i
@@ -80,13 +116,61 @@ function index(){
       ' '+r.n.words+' '+[...r.naturalNames||[],...r.groupNames||[],...r.names||[]].map(n=>roman[n]).join(' ')
   })
 }
-async function start(){
-  [t,db,cities,records,plans,qp,roman,atlas]=await Promise.all([data('lang/'+lang),...['divisions','cities','settlements','plans','qingpu','roman'].map(n=>data('data/'+n)),data('data/atlas').catch(()=>null)])
+async function loadCity(id,task){
+  const place=places.get(id),sh=id===shanghai,region=regionIds.includes(id)
+  const main=$('main')
+  main.inert=true
+  main.classList.add('busy')
+  main.dataset.loading=baseText.loading
+  const file=sh?'data/divisions':rawFile(id)
+  let bundle
+  try{
+    bundle=await Promise.all([data(file),
+      place.mapped.some(Boolean)?data(sh?'data/atlas':'data/geo/'+id).catch(()=>null):null,
+      ...(sh?['settlements','plans','qingpu'].map(k=>data('data/'+k)):[])])
+  }catch(err){
+    if(task===routeTask)modal(place.name,`<button data-a="retry" class="primary">${baseText.retry}</button> <button data-a="city">${baseText.choose}</button>`)
+    return false
+  }finally{
+    if(task===routeTask){main.inert=false;main.classList.remove('busy')}
+  }
+  if(task!==routeTask)return false
+  chart?.destroy()
+  chart=null
+  city=place;isSH=sh;regional=region
+  t=labels(id)
+  cityCode=isSH?'310000':'c'+id
+  const [raw,geo,r=[],p=[],q=[]]=bundle
+  db=sh?raw:expand(raw)
+  db.url ||= archiveURL
+  db.asOf ||= '2023-06-30'
+  records=r;plans=p;qp=q;atlas=geo
   index()
+  const heading=sh?t.city:city.name
+  document.title=heading+' | '+t.title
+  $('.city').innerHTML=ico('pin')+'<small>'+t.nation+'</small><span>'+esc(heading)+'</span>'+ico('down')
+  $('.city').title=t.choose+' / '+heading
+  const old=$('canvas'),canvas=old.cloneNode()
+  old.replaceWith(canvas)
+  $('#mapTip').hidden=true
+  $('#settings').hidden=true
+  $('[data-opt="roads"]').parentNode.hidden=!sh
+  $$('[data-opt]').forEach(input=>input.checked=true)
+  $('.attribution').innerHTML=`<button data-a="info">${t.reference}</button> &nbsp; ${regional
+    ?(id==='8200'?'© <a href="'+attrs+'" target="_blank" rel="noopener">OpenStreetMap contributors</a>':external(geo?.url||db.url,geo?.source||db.source))
+    :'<a href="'+attrs+'" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'}`
+  if(geo)chart=createMap(canvas,geo,areas,t,chooseOnMap,highlight,updateLevel)
+  viewCounts=!chart
+  return true
+}
+async function start(){
+  [baseText,cities,roman,catalog]=await Promise.all([data('lang/'+lang),data('data/cities'),data('data/roman'),data('data/catalog')])
+  t=baseText
+  catalogIndex()
   $('#app').innerHTML=`
     <header>
       <a class="brand" href="${root.href+(lang==='zh'?'':lang+'/')}"><img src="${root.href}icon.svg" alt=""><b>${t.title}</b></a>
-      <button data-a="city" class="city" title="${t.choose}">${ico('pin')}${t.city}${ico('down')}</button>
+      <button data-a="city" class="city" title="${t.choose}">${ico('pin')}${t.nation}${ico('down')}</button>
       <nav aria-label="${t.nav}">${['geo','plan','rural'].map(k=>`<button data-tab="${k}">${ico(k==="geo"?"map":k)}${t[k]}</button>`).join('')}</nav>
       <div class="options">
       ${btn('info','info',t.about,'<span>'+t.about+'</span>')}
@@ -99,6 +183,8 @@ async function start(){
         <div id="panel"></div>
       </aside>
       <section id="atlas" aria-label="${t.geo}">
+        <div id="comparison" hidden></div>
+        <button id="view" data-a="view"></button>
         <canvas tabindex="0" aria-label="${t.geo}"></canvas>
         <div class="layers" role="group" aria-label="${t.base}">${ico('layers')}${['districts','streets','villages'].map((l,i)=>`<button data-l="${i}">${t[l]}</button>`).join('')}</div>
         <div class="mapTools">${btn('menu','layers',t.menu)}${btn('expand','expand',t.expand)}</div>
@@ -111,9 +197,6 @@ async function start(){
         <div class="attribution"><button data-a="info">${t.reference}</button> &nbsp; © <a href="${attrs}" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
       </section>
     </main>`
-  $('#boot').remove()
-  if(atlas) chart=createMap($('canvas'),atlas,areas,t,chooseOnMap,highlight,updateLevel)
-  else { $('#notice').hidden=false;$('#notice').textContent=t.mapFail }
   $('#language').onchange=e=>{const k=e.target.value;location.href=root.href+(k==='zh'?'':k+'/')+location.hash}
   const input=$('#search')
   input.oninput=()=>{count=60;render()}
@@ -149,18 +232,46 @@ async function start(){
   document.addEventListener('click',click)
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
   window.onhashchange=route
-  route()
+  await route()
+  $('#boot').remove()
 }
 function highlight(c){
   $('.row.hot')?.classList.remove('hot')
   if(c) $('.row[data-hover="'+c+'"]')?.classList.add('hot')
 }
-function updateLevel(l){
-  $$('[data-l]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.l===l))
+function updateLevel(l,focus){
+  $$('[data-l]').forEach(b=>{
+    const i=+b.dataset.l
+    b.hidden=!city.mapped[i]
+    b.textContent=[t.districts,t.streets,t.villages][i]
+    b.setAttribute('aria-pressed',i===l)
+  })
   const msg=$('#notice')
   const missing=current.code!==cityCode&&!atlas.areas[current.code]
-  msg.hidden=l!==2&&!missing
-  msg.innerHTML=ico('info')+(missing?t.fallback:t.coverage)
+  msg.hidden=!missing && city.mapped[l]===[city.places.length,city.towns,city.units][l]
+  msg.innerHTML=ico('info')+(missing?(focus?t.fallback:t.noMatch):(l===2&&!regional?t.coverage:t.mapped+' '+city.mapped[l]+' / '+[city.places.length,city.towns,city.units][l]))
+}
+function showComparison(){
+  const panel=$('#comparison'),button=$('#view')
+  $('#atlas').classList.toggle('countView',viewCounts)
+  button.hidden=!chart
+  button.innerHTML=viewCounts?ico('map')+t.geo:ico('list')+t.compare
+  panel.hidden=!viewCounts
+  if(!viewCounts)return
+  const scope=current.path.findLast(p=>p.children.some(c=>c.children.length))||current
+  const rows=scope.children.map(c=>{
+    const n=c.unitsBelow.length
+    const v=live('village',c.unitsBelow),u=live('community',c.unitsBelow)
+    return {c,v,u,n:n||c.children.length}
+  }).sort((a,b)=>b.n-a.n)
+  const total=rows.reduce((s,x)=>s+x.n,0),max=rows[0]?.n||1
+  const split=!regional&&scope.unitsBelow.length
+  const subtitle=split?[['community',t.community],['village',t.village],['other',t.other]].map(([k,title])=>`<span><i class="${k}"></i>${title}</span>`).join(''):''
+  panel.innerHTML=`<div class="compareTitle"><div><small>${!chart?t.noOutline:t.compare}</small>
+    <h2>${esc(scope.title)} <em>${fmt(total)} ${scope.unitsBelow.length?t.units:t.streets}</em></h2></div>
+    <div class="countKey">${subtitle}</div></div>
+    <div class="bars">${rows.map(({c,n,v,u})=>`<button class="barRow" data-code="${c.code}">
+      <span>${esc(c.name)}</span><span class="track"><i class="community" style="width:${100*u/max}%"></i><i class="village" style="width:${100*v/max}%"></i><i class="${split?'other':'community'}" style="width:${100*(n-v-u)/max}%"></i></span><b>${n?fmt(n):"—"}</b></button>`).join('')||empty(t.noChildren)}</div>`
 }
 function fullscreen(){
   const full=$('#atlas').classList.toggle('full')
@@ -181,99 +292,214 @@ function chooseOnMap(code){
 }
 function pick(code){
   if($('#atlas').classList.contains('full'))fullscreen()
-  go('geo/'+code)
+  go(code===cityCode?address(city.code):'geo/'+code)
 }
-function route(){
+async function route(){
+  const task=++routeTask
   if(dialog.open)dialog.close()
+  resultQuery='';results=[];lookupId++;clearTimeout(lookupTimer)
   const [page,id,scope]=location.hash.slice(1).split('/')
-  mode=['plan','rural'].includes(page)?page:'geo'
-  current=areas.get(mode==='geo'?id:scope)||areas.get(cityCode)
+  const nextMode=['plan','rural'].includes(page)?page:'geo'
+  const dest=target(page,nextMode==='geo'?id:scope)
+  if(city?.code!==dest||$('main').classList.contains('busy')){
+    if(!await loadCity(dest,task))return
+  }
+  mode=nextMode
+  current=areas.get(page==='city'?cityCode:mode==='geo'?id:scope)||areas.get(cityCode)
+  if(mode==='geo'&&current.code===cityCode&&city.places.length===1)current=current.children[0]
   district=mode==='geo'?'':current.parent?current.code.slice(0,6):''
   filter='';count=60
   const input=$('#search')
   input.value='';input.placeholder=mode==='geo'?t.search:t.filter
   input.setAttribute('aria-label',input.placeholder)
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===mode)))
-  level=current.code===cityCode?0:current.code.length===6?1:2
+  const desired=current.code===cityCode?0:current.code.length===6?1:2
+  level=desired
+  if(chart){
+    const available=Object.keys(atlas.areas).filter(code=>current.code===cityCode||code.startsWith(current.code))
+    while(level>0&&!available.some(k=>k.length===(level+2)*3))level--
+    if(!city.mapped[level])level=city.mapped.findIndex(Boolean)
+    if(current.code.length===12&&!atlas.areas[current.code]&&atlas.areas[current.code.slice(0,9)])level=1
+    if(current.code.length===9&&atlas.areas[current.code]&&level===0)level=1
+  }
+  if(mode!=='geo'&&chart)viewCounts=false
+  showComparison()
   chart?.set(current.code,level)
   render()
-  if(mode!=='geo'&&id!==undefined&&id!=='')openItem(mode,id)
+  if(mode!=='geo'&&isSH&&/^\d+$/.test(id))openItem(mode,id)
 }
 function searchRows(q){
-  const score=n=>n.name===q||n.code===q?-1:simple(n.name).startsWith(q)||roman[n.name]?.startsWith(q)?0:n.name.includes(q)?1:2
-  const found=[...areas.values()].filter(n=>n.words.includes(q)).sort((a,b)=>score(a)-score(b)||a.code.length-b.code.length)
+  const score=n=>n.name===q||n.code===q?-1:simple(n.name).startsWith(q)||n.py.startsWith(q)?0:n.name.includes(q)?1:2
+  const found=[...areas.values()].filter(n=>(n.parent||city.places.length!==1)&&n.words.includes(q)).sort((a,b)=>score(a)-score(b)||a.code.length-b.code.length)
   const articles=[...records,...plans].filter(r=>r.key.includes(q))
   return {found,articles}
 }
+let lookupId=0,lookupTimer
+const cachedShards=new Map()
+function summaryHit(code,name,subtitle,tag){
+  const attr=code.startsWith('c')?'data-city="'+code.slice(1)+'"':'data-code="'+code+'"'
+  return `<button class="row remote" ${attr}>${ico('pin')}<span>${esc(name)}<small>${esc(subtitle)}</small></span><em>${esc(tag)}</em>${ico('next')}</button>`
+}
+function globalPlaces(q,includeCurrent=false){
+  const output=[]
+  for(const c of places.values()){
+    if(!includeCurrent&&c===city)continue
+    if(match(c.name,q)||c.code===q||(!regionIds.includes(c.code)&&official(c.code)===q))
+      output.push(summaryHit('c'+c.code,c.name,c.province,t.national))
+  }
+  for(const d of firstLevel.values()){
+    const c=places.get(d.id)
+    if((!includeCurrent&&c===city)||(c.name===d.name&&(d.code!==q||official(c.code)===q)))continue
+    if(simple(d.name).includes(q)||d.py.includes(q)||(!regionIds.includes(c.code)&&d.code===q)||(d.alias&&simple(d.alias).includes(q)))
+      output.push(summaryHit(d.code,d.name,c.name,t[markers(d.id)[0]]))
+  }
+  return output
+}
+async function lookup(q){
+  if(/^\d{9}(\d{3})?$/.test(q)){
+    const id=firstLevel.get(districtOf(q))?.id
+    if(!id||regionIds.includes(id)||id===city.code)return []
+    const source=await data(id===shanghai?'data/divisions':rawFile(id))
+    if(id!==shanghai){
+      const r=nodeByCode(source,q)
+      return r?[r]:[]
+    }
+    const d=source.districts.find(d=>d.code===districtOf(q))
+    const n=d?.towns.find(n=>n.code===q.slice(0,9))
+    const v=q.length===9?n:n?.units.find(v=>v.code===q)
+    return v?[[q,v.name,v===n?'':n.name]]:[]
+  }
+  const id=bucket(q)
+  if(!id)return []
+  if(!cachedShards.has(id)){
+    const rows=await data('data/search/'+id)
+    if(cachedShards.size>=6)cachedShards.delete(cachedShards.keys().next().value)
+    cachedShards.set(id,rows)
+  }
+  const matches=new Map()
+  for(const r of cachedShards.get(id)){
+    if(firstLevel.get(districtOf(r[0])).id===city.code)continue
+    if((r[3]||simple(r[1])).startsWith(q))matches.set(r[0],r)
+  }
+  return [...matches.values()].sort((a,b)=>Number(simple(b[1])===q)-Number(simple(a[1])===q)||a[0].length-b[0].length)
+}
+function remoteRow([code,name,parent]){
+  const d=firstLevel.get(districtOf(code)),c=places.get(d.id)
+  const path=[...new Set([c.name,d.name,parent])].filter(Boolean).join(' / ')
+  return summaryHit(code,name,path,t[markers(d.id)[code.length===9?1:2]])
+}
+let results=[],resultQuery=''
 function render(){
+  clearTimeout(lookupTimer)
+  const generation=++lookupId
   const query=$('#search').value.trim(),q=simple(query)
   $('.searchBox').classList.toggle('filled',!!query)
   let html
-  if(mode!=='geo')html=archive(q)
+  if(mode!=='geo')html=isSH?archive(q):`<div class="archHead"><h1>${t[mode]}</h1><p>${t.noArchive}</p><button class="primary" data-a="visitSH">${t.backSH}</button></div>`
   else if(q){
     const {found,articles}=searchRows(q)
     const hits=[...found.slice(0,6),...articles,...found.slice(6)]
-    html=`<div class="listTitle">${t.results}<em>${fmt(hits.length)}</em></div>
-      <div class="scroll">${hits.slice(0,count).map(r=>r.id?archiveRow(r):row(r,true)).join('')||empty(t.empty)}
-      ${hits.length>count?more():''}</div>`
+    const nationwide=globalPlaces(q)
+    const localRows=hits.slice(0,count).map(r=>r.id?archiveRow(r):row(r,true)).join('')
+    const pending=resultQuery!==q&&!!(bucket(q)||/^\d{9}(\d{3})?$/.test(q))
+    const remote=resultQuery===q?results:[]
+    const total=nationwide.length+remote.length+hits.length
+    const cross=[...nationwide.slice(0,count),...remote.slice(0,Math.max(0,count-nationwide.length)).map(remoteRow)]
+    html=`<div class="listTitle">${t.results}<em>${fmt(total)}</em></div>
+      <div class="scroll">${localRows}${hits.length>count?more():''}
+      ${cross.length?'<div class="minor">'+t.otherCities+' ('+fmt(nationwide.length+remote.length)+')</div>'+cross.join(''):''}
+      ${pending?'<div class="minor">'+t.loading+'</div>':!total?empty(t.empty):''}
+      ${nationwide.length+remote.length>count?more():''}</div>`
+    if(pending)lookupTimer=setTimeout(async()=>{
+      try{
+        const found=await lookup(q)
+        if(generation!==lookupId)return
+        results=found;resultQuery=q;render()
+      }catch{
+        if(generation===lookupId)$('#panel .scroll').insertAdjacentHTML('beforeend','<button class="more" data-a="more">'+t.retry+'</button>')
+      }
+    },210)
   }else html=directory(current)
   $('#panel').innerHTML=html
   $('#panel').scrollTop=0
 }
 function empty(s){return '<div class="empty">'+ico('search')+s+'</div>'}
 function more(){return '<button class="more" data-a="more">'+t.more+'</button>'}
+function kindOf(n){
+  if(n.code===cityCode)return city.name
+  if(regional)return t[markers(city.code)[n.code.length/3-2]]
+  if(n.code.length===12&&n.code.endsWith('398'))return t.group
+  return n.kind==='other'?(n.code.length===9?t.otherTown:t.otherUnit):t[n.kind]
+}
 function row(n,search=false){
   const k=n.code.length
-  const kind=n.code===cityCode?t.areas:n.kind==='other'?(k===9?t.otherTown:t.otherUnit):t[n.kind]
   const path=n.path.slice(1,-1).map(p=>p.name).join(' / ')
-  const info=search?path:k===6?stats(n).length+' '+t.streets:k===9?n.children.length+' '+t.units:n.code
-  const mark=n.i!==undefined?paints[k===6?n.i:(n.i*7+n.j*3)%paints.length]:'#0a9678'
-  const sub=search||k===12||!cn
-  const desc=search||k===12?kind:info
+  const sub=search||!cn||(!regional&&k===12)
+  const count=k===6?n.children.length+' '+(regional?t.streets:t.townUnits):n.children.length+' '+t.units
+  const mark=n.i!==undefined?paints[(k===6?n.i:n.i*7+n.j*3)%paints.length]:'#0a9678'
+  const detail=search?[path,regional?'':n.parent?n.code:official(city.code)].filter(Boolean).join(' / '):k===12&&!regional?n.code:n.py
   return `<button class="row" data-code="${n.code}" data-hover="${n.code}">
     <i style="background:${mark}"></i>
-    <span>${esc(n.title)}${sub?'<small>'+esc(search?(path?path+' / ':'')+n.code:k===12?n.code:roman[n.name])+'</small>':''}</span>
-    <em>${esc(desc)}</em>${ico('next')}</button>`
+    <span>${esc(n.title)}${sub&&detail?'<small>'+esc(detail)+'</small>':''}</span>
+    <em>${esc(search||!n.children.length?kindOf(n):count)}</em>${ico('next')}</button>`
 }
 function summary(n){
-  const children=stats(n),units=n.unitsBelow
-  const statsList=n.code===cityCode?[[16,t.district],[n.children.reduce((s,d)=>s+stats(d).length,0),cn?t.towns:t.streets],[units.length,t.units]]:
-    n.code.length===6?[[children.length,cn?t.towns:t.streets],[live('community',units),t.community],[live('village',units),t.village]]:
-    [[units.length,t.units],[live('community',units),t.community],[live('village',units),t.village]]
-  return '<div class="stats">'+statsList.map(([v,label])=>`<div><strong>${fmt(v)}</strong><span>${label}</span></div>`).join('')+'</div>'
+  const units=n.unitsBelow
+  const statsList=[]
+  if(n.code===cityCode){
+    statsList.push([n.children.length,t.district],[city.towns,regional?t.streets:t.townUnits])
+    if(city.units)statsList.push([city.units,t.units])
+  }else if(regional){
+    if(n.code.length===6)statsList.push([n.children.length,t.streets])
+    if(units.length)statsList.push([units.length,t.units])
+  }else{
+    statsList.push(n.code.length===6?[n.children.length,t.townUnits]:[units.length,t.units],
+      [live('community',units),t.community],[live('village',units),t.village])
+  }
+  return '<div class="stats" style="grid-template-columns: repeat('+statsList.length+',1fr)">'+statsList.map(([v,label])=>`<div><strong>${fmt(v)}</strong><span>${label}</span></div>`).join('')+'</div>'
+}
+function displayCode(){
+  if(current.code!==cityCode)return current.code
+  return official(city.code)
 }
 function directory(n){
-  const main=n.code===cityCode,leaf=n.code.length===12
-  let items=n.children,aux=items.filter(x=>x.kind==='other')
-  const normal=items.filter(x=>x.kind!=='other')
+  const direct=n===areas.get(cityCode).children[0]&&city.places.length===1
+  const main=n.code===cityCode||direct,leaf=!n.children.length
+  let items=n.children,aux=regional?[]:items.filter(x=>x.kind==='other')
+  const normal=regional?items:items.filter(x=>x.kind!=='other')
   const extras=aux.length?`<div class="minor">${n.code.length===6?t.otherTown:t.otherUnit} (${aux.length})</div>`+aux.map(x=>row(x)).join(''):''
-  const head=main?'':`<div class="trail">${n.path.slice(0,-1).map(p=>`<button data-code="${p.code}">${p.title}</button>`).join(ico('next'))}</div>`
+  const head=main?'':`<div class="trail">${n.path.slice(city.places.length===1?1:0,-1).map(p=>`<button data-code="${p.code}">${p.title}</button>`).join(ico('next'))}</div>`
   const relevant=group=>group.filter(r=>r.n.code.startsWith(n.code))
   const p=relevant(plans),r=relevant(records)
   const kinds=[...new Set(items.map(x=>x.kind))]
-  const selector=kinds.length<=1?'':`<select id="kinds" aria-label="${t.filter}">
+  const selector=regional||kinds.length<=1?'':`<select id="kinds" aria-label="${t.filter}">
     <option value="">${t.all} (${items.length})</option>
     ${kinds.map(k=>`<option value="${k}">${t[k]} (${live(k,items)})</option>`).join('')}</select>`
   const related=main?'':`<div class="related">${[['plan',p],['rural',r]].filter(([,v])=>v.length).map(([key,v])=>`<button data-doc="${v.length===1?v[0].id:key+'//'+n.code}">${ico(key)}${t[key]} (${v.length})</button>`).join('')}</div>`
   return `<div class="intro">
     ${head}
     <div class="heading">${main?'':btn('back','back',t.back)}<h1>${esc(n.title)}</h1>${btn('link','link',t.link)}</div>
-    <div class="metadata"><button class="code" data-a="copy" title="${t.copy}">${n.code}${ico('copy')}</button><button class="stamp" data-a="info" title="${t.asof}">${ico('calendar')}2023-06-30</button></div>
+    <div class="metadata">
+    ${regional?'':`<button class="code" data-a="copy" title="${t.copy}">${n===areas.get(cityCode)?displayCode():n.code}${ico('copy')}</button>`}
+    <button class="stamp" data-a="info" title="${t.about}">${ico('calendar')}${esc(db.asOf)}</button></div>
     ${leaf?'':summary(n)}
     ${related}
     </div>`+(leaf?unitCard(n,r):`
-    <div class="listTitle">${ico('list')}${main?t.dir:n.code.length===6?t.tdir:t.udir}${selector||'<em>'+items.length+'</em>'}</div>
+    <div class="listTitle">${ico('list')}${main&&!direct?t.dir:n.code.length===6?t.tdir:t.udir}${selector||'<em>'+items.length+'</em>'}</div>
     <div class="scroll">${normal.map(x=>row(x)).join('')}${extras}${!items.length?empty(t.noChildren):''}</div>`)
 }
+function cityKinmen(){return places.get('7100').places.find(d=>d[1]==='金門縣')[0]}
 function unitCard(n,r){
   const area=atlas?.areas[n.code]
-  const url='https://uri.amap.com/search?keyword='+encodeURIComponent(n.path.map(p=>p.name).join(''))+'&city=310000&callnative=0'
+  const address=[...new Set(n.path.map(p=>p.name))]
+  const url='https://uri.amap.com/search?keyword='+encodeURIComponent(address.join(''))+'&city='+encodeURIComponent(city.name)+'&callnative=0'
   return `<div class="scroll unitinfo">
-    <div class="minor">${n.kind==='other'?t.otherUnit:t[n.kind]}</div>
-    <p>${n.path.map(p=>p.name).join(' / ')}</p>
+    <div class="minor">${kindOf(n)}</div>
+    <p>${esc(address.join(' / '))}</p>
     ${r.map(x=>recordBody(x)).join('')}
-    <div class="noticeBox">${ico('info')}${area?t.coverage:t.fallback}</div>
-    <div class="links">${external(url,t.lookup)}${area?external('https://www.openstreetmap.org/relation/'+area.id,t.sourceMap):''}${external(db.url,t.archive)}</div>
+    ${n.code==='350527'?'<button class="primary" data-code="'+cityKinmen()+'">'+esc(places.get('7100').name)+' / 金門縣</button>':''}
+    <div class="noticeBox">${ico('info')}${!area?(n.path.some(p=>atlas?.areas[p.code])?t.fallback:t.noOutline):t.mapNote}</div>
+    <div class="links">${external(url,t.lookup)}${area?.id?external('https://www.openstreetmap.org/relation/'+area.id,t.sourceMap):''}${external(db.url,regional?db.source:t.archive)}</div>
     </div>`
 }
 const recordType=r=>r.village?t.rural:r.type==='plan'?t.planType:t[r.type]
@@ -347,26 +573,67 @@ function qingpu(){
 }
 function info(){
   const local=atlas?[...areas.values()].filter(n=>n.code.length===9&&n.children.some(u=>atlas.areas[u.code])):[]
-  modal(t.about,`<h3>${t.asof}</h3><p>${t.explain}</p>
-    <div class="refs">${external(db.url,t.archive)}${external('https://www.stats.gov.cn/sj/tjbz/gjtjbz/202302/t20230213_1902741.html',t.rules)}</div>
-    <h3>${t.base} <em>OSM 2026-12-31</em></h3>
-    <p>${t.cartography} ${t.coverage}</p>
-    <p class="numbers">${t.districts} 16 / 16 &nbsp; ${t.streets} 218 / 234 &nbsp; ${t.villages} 163 / 6,509</p>
-    <div class="outlineList">${local.map(n=>`<button data-code="${n.code}">${n.name} ${n.children.filter(u=>atlas.areas[u.code]).length}/${n.children.length}</button>`).join('')}</div>
-    <div class="refs">${external(attrs,'© OpenStreetMap contributors (ODbL)')}${external('https://shanghai.tianditu.gov.cn/map/data/standardMap/上海市标准地图/17-上海市行政区划示意图.pdf',t.official)}</div>
-    <h3>${t.plan} / ${t.rural}</h3><p>${t.limits} ${t.chinese}</p>
+  const shapeSource=regional&&city.code!=='8200'
+  const totals=[city.places.length,city.towns,city.units]
+  const layers=[t.districts,t.streets,t.villages]
+  const coverage=totals.map((n,i)=>n?layers[i]+' '+fmt(city.mapped[i])+' / '+fmt(n):'').filter(Boolean)
+  modal(t.about,`<h3>${esc(city.name)} <em>${esc(db.asOf)}</em></h3>
+    <p>${regional?t.localData:t.codes}</p>
+    <div class="refs">${external(db.url,regional?db.source:t.archive)}${regional?'':external('https://www.stats.gov.cn/sj/tjbz/gjtjbz/202302/t20230213_1902741.html',t.rules)}</div>
+    <h3>${t.mapped} <em>${shapeSource?'':'OSM 2026-12-31'}${city.code==='5001'?' / 江北区、渝北区 2023-06-30':''}</em></h3>
+    <p>${t.mapNote} ${t.coast}</p>
+    <p class="numbers">${coverage.join(' &nbsp; ')}</p>
+    <div class="outlineList">${local.map(n=>`<button data-code="${n.code}">${esc(n.name)} ${n.children.filter(u=>atlas.areas[u.code]).length}/${n.children.length}</button>`).join('')}</div>
+    <div class="refs">${shapeSource?external(atlas?.url||db.url,atlas?.source||db.source):external(attrs,'© OpenStreetMap contributors (ODbL)')}${isSH?external('https://shanghai.tianditu.gov.cn/map/data/standardMap/上海市标准地图/17-上海市行政区划示意图.pdf',t.official):''}</div>
+    <h3>${t.plan} / ${t.rural}</h3><p>${isSH?t.limits:t.noArchive} ${t.chinese}</p>
     <div class="refs">${external(repo+'#readme',t.sources)}${external(repo+'/issues',t.feedback)}</div>`)
 }
 function cityPicker(){
-  modal(t.choose,`<div class="searchBox">${ico('search')}<input id="citysearch" type="search" placeholder="${t.findCity}" aria-label="${t.findCity}"></div>
+  modal(t.nation,`<div class="searchBox">${ico('search')}<input id="citysearch" type="search" placeholder="${t.findCity}" aria-label="${t.findCity}"></div>
     <div id="cities"></div>`)
   const input=$('#citysearch')
+  const host=$('#cities')
+  let active=cities.find(p=>p.name===city?.province)||cities[0]
+  function drawList(){
+    const view=$('#byProvince')
+    view.innerHTML=`<h3>${active.name} <em>${active.cities.length}</em></h3>
+      <div class="cityGrid">${active.cities.map(({code})=>{
+        const c=places.get(code)
+        if(!c)return ''
+        const key=markers(code)
+        const figure=c.units?fmt(c.units)+' '+t[key[2]]:c.towns+' '+t[key[1]]
+        return `<button data-city="${code}" class="${code===city?.code?'selected':''}">${esc(c.name)}<small>${figure}</small></button>`
+      }).join('')}</div>`
+    if(active.cities.length===1){
+      const selected=places.get(active.cities[0].code)
+      view.insertAdjacentHTML('beforeend',`<h3>${t[markers(selected.code)[0]]} <em>${selected.places.length}</em></h3>
+        <div class="cityGrid">${selected.places.map(([code,name])=>`<button data-code="${code}" class="${current?.code.startsWith(code)?'selected':''}">${esc(name)}</button>`).join('')}</div>`)
+    }
+    view.scrollTop=0
+    $$('[data-province]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.province===active.code))
+  }
   function show(){
-    const q=simple(input.value)
-    $('#cities').innerHTML=cities.map(p=>{
-      const shown=p.cities.filter(c=>!q||match(p.name,q)||match(c.name,q)||c.code.startsWith(q))
-      return shown.length?`<h3>${p.name}</h3><div class="cityGrid">${shown.map(c=>`<button data-city="${c.code}" class="${c.code==='3101'?'selected':''}">${c.name}${c.code==='3101'?'':'<small>'+t.unavailable+'</small>'}</button>`).join('')}</div>`:''
-    }).join('')||empty(t.empty)
+    const q=simple(input.value.trim())
+    if(q){
+      const results=globalPlaces(q,true)
+      const provinces=cities.filter(p=>match(p.name,q)||p.code===q)
+      for(const p of provinces){
+        for(const c of p.cities){
+          if(!match(c.name,q))results.push(summaryHit('c'+c.code,c.name,p.name,t.national))
+        }
+      }
+      host.innerHTML='<div class="cityHits">'+(results.join('')||empty(t.empty))+'</div>'
+      return
+    }
+    host.innerHTML=`<div class="provinceList">${cities.map(p=>`<button data-province="${p.code}">${p.name}${ico('next')}</button>`).join('')}</div><section id="byProvince"></section>`
+    drawList()
+    const selected=host.querySelector('[aria-pressed=true]')
+    selected.parentNode.scrollTop=selected.offsetTop-50
+  }
+  host.onclick=e=>{
+    const b=e.target.closest('[data-province]')
+    if(!b)return
+    active=cities.find(p=>p.code===b.dataset.province);drawList()
   }
   input.oninput=show;show();input.focus()
 }
@@ -383,14 +650,9 @@ function click(e){
   if(!e.target.closest('#settings,[data-a="menu"]'))$('#settings').hidden=true
   if(!b)return
   const v=b.dataset
-  if(v.tab)return go(v.tab)
+  if(v.tab)return go(v.tab==='geo'?address(city.code):v.tab+(isSH?'':'//'+cityCode))
   if(v.code)return pick(v.code)
-  if(v.city){
-    if(v.city==='3101')return pick(cityCode)
-    const c=cities.flatMap(p=>p.cities).find(c=>c.code===v.city)
-    modal(c.name,`<h3>${t.unavailable}</h3><p>${t.notYet}</p><div class="dialogActions"><button data-a="city">${t.choose}</button><button class="primary" data-code="${cityCode}">${t.backSH}</button></div>`)
-    return
-  }
+  if(v.city)return go(address(v.city))
   if(v.doc){
     if(v.doc.includes('//'))return go(v.doc)
     if(mode==='geo')return go(v.doc)
@@ -401,7 +663,10 @@ function click(e){
   if(v.l!=null){level=+v.l;chart?.set(current.code,level,false);return}
   switch(v.a){
     case 'back':pick(current.parent.code);break
-    case 'copy':copy(current.code);break
+    case 'copy':copy(displayCode());break
+    case 'retry':route();break
+    case 'visitSH':go(mode);break
+    case 'view':viewCounts=!viewCounts;showComparison();break
     case 'link':copy(location.href);break
     case 'clear':$('#search').value='';$('#search').focus();render();break
     case 'scope':go(mode+'//'+district);break

@@ -1,4 +1,4 @@
-// Geofabrik Shanghai local projection, 1 drawing unit ≈ 10 m. Shapes are for reference.
+// Local projected coordinates, 1 drawing unit ≈ 10 m. Shapes are for reference.
 export const paints = ['#f5bfa9','#edcca0','#cadea8','#b7d5ed','#d4c3e4','#9bdbcc','#b6d6b0','#a8d7c9','#a9cde6','#bcd998','#f5d79f','#efc1aa','#c3bce4','#a1d7db','#b8dba9','#9dd5bc']
 const districtAnchors = {
   '310151':[14550,4110], '310115':[16300,9010], '310114':[11620,7050],
@@ -7,11 +7,14 @@ const districtAnchors = {
 }
 const offsets = {'310101':[24,4],'310104':[-20,13],'310105':[-23,3],
  '310106':[-15,-14],'310107':[-37,-5],'310109':[23,-2],'310110':[25,-16]}
-const full = [8100,1420,20100,14660]
 const clip=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
   const g=canvas.getContext('2d'), areas=atlas.areas
-  const path=d=>new Path2D(d)
+  const sh=Boolean(atlas.land)
+  const path=d=>d?new Path2D(d):new Path2D()
+  const extent=Object.values(areas).map(a=>a.b)
+  const full=sh?[8100,1420,20100,14660]:[Math.min(...extent.map(b=>b[0])),Math.min(...extent.map(b=>b[1])),Math.max(...extent.map(b=>b[2])),Math.max(...extent.map(b=>b[3]))]
+  let disposed=false
   const land=path(atlas.land),rivers=path(atlas.rivers),water=path(atlas.water)
   const shapes=Object.entries(areas).map(([code,a])=>{
     a.node=nodes.get(code);a.path=path(a.p);a.l=code.length/3-2
@@ -23,14 +26,18 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
   const visible=a=>a.b[0]<cx+w/(2*z)&&a.b[2]>cx-w/(2*z)&&a.b[1]<cy+h/(2*z)&&a.b[3]>cy-h/(2*z)
   const screen=([x,y])=>[(x-cx)*z+w/2,(y-cy)*z+h/2]
   const world=([x,y])=>[(x-w/2)/z+cx,(y-h/2)/z+cy]
-  const request=()=>{if(!frame)frame=requestAnimationFrame(draw)}
+  const request=()=>{if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
   const fill=(p,color)=>{g.fillStyle=color;g.fill(p,'evenodd')}
   const stroke=(p,color,width)=>{g.strokeStyle=color;g.lineWidth=width/z;g.stroke(p)}
   function draw(){
     frame=0
     if(!w||!h||!z)return
     g.setTransform(dpr,0,0,dpr,0,0)
-    g.fillStyle='#cee6f1';g.fillRect(0,0,w,h)
+    g.fillStyle=sh?'#cee6f1':'#f1f5f2';g.fillRect(0,0,w,h)
+    if(!sh){
+      g.fillStyle='#c3d1c95c'
+      for(let i=12;i<w;i+=23)for(let j=12;j<h;j+=23)g.fillRect(i,j,1.3,1.3)
+    }
     g.save()
     g.translate(w/2,h/2);g.scale(z,z);g.translate(-cx,-cy)
     g.lineJoin=g.lineCap='round'
@@ -39,14 +46,14 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     const ds=shown.filter(a=>a.l===0)
     const picked=a=>a.node.code===active || a.node.code===hovered
     for(const a of ds){
-      fill(a.path,level===0?paints[a.node.i]:'#eaeade')
+      fill(a.path,level===0?paints[a.node.i%paints.length]:'#eaeade')
     }
     for(const a of shown){
       if(!a.l || (a.l===1 && level===2))continue
       fill(a.path,paints[(a.node.i*7+a.node.j*3)%paints.length])
     }
     if(level===2)for(const a of shown)if(a.l===1) {
-      g.globalAlpha=.17;fill(a.path,paints[a.node.i]);g.globalAlpha=1
+      g.globalAlpha=.17;fill(a.path,paints[a.node.i%paints.length]);g.globalAlpha=1
     }
     if(focus && focus.l<=level){
       g.save()
@@ -119,16 +126,16 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
       if(level && Math.sqrt(a.size)*z<22)continue
       label(node.name,pt,size,code===active?'#005a49':'#233c46',level===0?650:540,move,code)
     }
-    if(level===2 && !names.some(a=>a.node.code.startsWith(focus?.node.code||'31')) && focus){
+    if(focus && !names.some(a=>a.node.code.startsWith(focus.node.code))){
       label(focus.node.name,focus.c,14,'#14544b',600,[0,0],focus.node.code)
     }
-    if(level===2&&z<.20&&!focus){
+    if(level>0&&!focus){
       for(const a of shown.filter(a=>a.l===0)){
         const n=a.node
         label(n.name,districtAnchors[n.code]||a.c,12,'#546663',550,[0,0],n.code)
       }
     }
-    if(z<.18&&!small){
+    if(sh&&z<.18&&!small){
       for(const [name,x,y] of [[t.yangtze,16650,6070],[t.bay,14900,14400],[t.sea,20950,10300]]){
         label(name,[x,y],small?11:15,'#598ba4',500,[0,0],'','#ffffff33')
       }
@@ -141,7 +148,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     const scaleTo=clip(Math.min((w-46)/(c-a),(h-(h<460?68:94))/(d-b))*(focus ? .88 : 1),minZ,4)
     stop()
     let x=(c+a)/2,y=(b+d)/2
-    if(!focus)y-=10/scaleTo
+    if(!focus)y-=12/scaleTo
     if(!animate||!z||matchMedia('(prefers-reduced-motion:reduce)').matches){cx=x;cy=y;z=scaleTo;request();return}
     const before=[cx,cy,z],start=performance.now()
     const tick=time=>{
@@ -155,17 +162,18 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
   function size(){
     w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio,2.5)
     canvas.width=w*dpr;canvas.height=h*dpr
-    minZ=Math.min(w/17000,h/18000)
+    minZ=Math.min(w/(full[2]-full[0]),h/(full[3]-full[1]))*.52
     center(false)
   }
-  new ResizeObserver(size).observe(canvas)
+  const observer=new ResizeObserver(size)
+  observer.observe(canvas)
   function zoom(n,p=[w/2,h/2]){
     stop()
     const [x,y]=world(p);z=clip(z*n,minZ,8)
     cx=x-(p[0]-w/2)/z;cy=y-(p[1]-h/2)/z;limit()
   }
   function limit(){
-    cx=clip(cx,7800,22400);cy=clip(cy,1300,14700);request()
+    cx=clip(cx,full[0]-300,full[2]+300);cy=clip(cy,full[1]-300,full[3]+300);request()
   }
   function point(e){
     const b=canvas.getBoundingClientRect()
@@ -212,7 +220,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     tooltip.hidden=!code
     if(!code)return
     const n=nodes.get(code)
-    tooltip.textContent=n.name+(n.children.length?'  /  '+(code.length===6?n.children.filter(t=>t.kind!=='other').length:n.children.length)+' '+(code.length===6?t.streets:t.units):'')
+    tooltip.textContent=n.name+(n.children.length?'  /  '+n.children.length+' '+(code.length===6?t.streets:t.units):'')
     tooltip.style.left=clip(p[0]+15,8,w-tooltip.offsetWidth-8)+'px'
     tooltip.style.top=(p[1]>60?p[1]-46:p[1]+22)+'px'
   }
@@ -234,7 +242,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
     cx+=(e.key==='ArrowRight'?65:e.key==='ArrowLeft'?-65:0)/z
     cy+=(e.key==='ArrowDown'?65:e.key==='ArrowUp'?-65:0)/z;limit()
   }
-  fetch(new URL('./data/detail.json',import.meta.url)).then(r=>r.json()).then(d=>{
+  if(sh)fetch(new URL('./data/detail.json',import.meta.url)).then(r=>r.json()).then(d=>{
     detail={roads:d.roads.map(path),streams:path(d.streams),lakes:path(d.lakes),places:d.places}
     request()
   }).catch(()=>{})
@@ -245,6 +253,7 @@ export function createMap(canvas, atlas, nodes, t, onPick, hover, refresh){
       focus=areas[code];if(fit)center()
       request();refresh(level,focus?.node.code)
     },
+    destroy(){disposed=true;observer.disconnect();stop();cancelAnimationFrame(frame)},
     preview:highlight, zoom, center, toggle(key,enabled){opt[key]=enabled;request()}
   }
 }
