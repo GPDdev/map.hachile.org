@@ -1,0 +1,68 @@
+[
+  {
+    "town": "夏阳街道",
+    "villages": 8,
+    "naturalCount": null,
+    "groupCount": 77
+  },
+  {
+    "town": "盈浦街道",
+    "villages": 5,
+    "naturalCount": null,
+    "groupCount": 57
+  },
+  {
+    "town": "香花桥街道",
+    "villages": 22,
+    "naturalCount": null,
+    "groupCount": 267
+  },
+  {
+    "town": "赵巷镇",
+    "villages": 8,
+    "naturalCount": null,
+    "groupCount": 156
+  },
+  {
+    "town": "徐泾镇",
+    "villages": 9,
+    "naturalCount": null,
+    "groupCount": 145
+  },
+  {
+    "town": "华新镇",
+    "villages": 19,
+    "naturalCount": null,
+    "groupCount": 228
+  },
+  {
+    "town": "重固镇",
+    "villages": 9,
+    "naturalCount": null,
+    "groupCount": 139
+  },
+  {
+    "town": "白鹤镇",
+    "villages": 21,
+    "naturalCount": null,
+    "groupCount": 323
+  },
+  {
+    "town": "朱家角镇",
+    "villages": 28,
+    "naturalCount": null,
+    "groupCount": 284
+  },
+  {
+    "town": "练塘镇",
+    "villages": 25,
+    "naturalCount": null,
+    "groupCount": 408
+  },
+  {
+    "town": "金泽镇",
+    "villages": 30,
+    "naturalCount": null,
+    "groupCount": 424
+  }
+]

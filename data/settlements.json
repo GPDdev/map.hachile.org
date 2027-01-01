@@ -1,0 +1,902 @@
+[
+  {
+    "district": "青浦区",
+    "town": "金泽镇",
+    "village": "杨湾村",
+    "date": "2022-07-27",
+    "source": "建、管、治三位一体，青浦区金泽镇杨湾村提升人居环境的“三角定律”",
+    "url": "https://www.shqp.gov.cn/jinz/gzdtjz/20220727/955299.html",
+    "note": "镇政府列出三个自然村，另有村民小组总数。",
+    "naturalCount": 3,
+    "groupCount": 14,
+    "naturalNames": [
+      "杨垛",
+      "西湾",
+      "潘家湾"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "朱庄村",
+    "date": "2023-02-07",
+    "source": "练塘朱庄村：加快绘就宜居宜业美丽乡村画卷",
+    "url": "https://www.shqp.gov.cn/shqp/tpxw/20230207/1093281.html",
+    "note": "报道按合并来源列出两个自然村。",
+    "naturalCount": 2,
+    "groupCount": 14,
+    "naturalNames": [
+      "朱家庄",
+      "干庄"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "东厍村",
+    "date": "2023-07-25",
+    "source": "青浦这个幸福社区·党群服务站“蝶变”为乡村振兴“赋能添彩”",
+    "url": "https://www.shqp.gov.cn/shqp/qpyw/20230725/1127103.html",
+    "note": "报道按合并来源列出四个自然村。",
+    "naturalCount": 4,
+    "groupCount": null,
+    "naturalNames": [
+      "东河村",
+      "毛家浜",
+      "朱家浜",
+      "厍浜"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "金前村",
+    "date": "2024",
+    "source": "练塘镇金前村持续推进美丽乡村建设走深走实",
+    "url": "https://www.shqp.gov.cn/liant/ltzwgk/sqzz/20240307/1161557.html",
+    "note": "镇政府列出组成金前村的三个自然村。",
+    "naturalCount": 3,
+    "groupCount": null,
+    "naturalNames": [
+      "金田",
+      "前湾",
+      "后湾"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "夏阳街道",
+    "village": "塘郁村",
+    "date": "2022-11-24",
+    "source": "美丽乡村｜一个城郊结合型的美丽乡村——夏阳街道塘郁村",
+    "url": "https://www.shqp.gov.cn/agri/mlxc/20221207/1062596.html",
+    "note": "仅列两个主要自然村，不能据此确定总数。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [
+      "唐王庙",
+      "郁家泾"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "金泽镇",
+    "village": "莲湖村",
+    "date": "2016-05-27",
+    "source": "图说青浦〗美丽乡村——莲湖村",
+    "url": "https://www.shqp.gov.cn/agri/mlxc/20191030/604058.html",
+    "note": "2016 年资料列两个自然村。2021 年简介另记三个自然村、15 个村民小组，口径有别。",
+    "naturalCount": 2,
+    "groupCount": null,
+    "naturalNames": [
+      "谢庄",
+      "朱舍"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "朱家角镇",
+    "village": "张马村",
+    "date": "2021-09-06",
+    "source": "〖乡村振兴示范村〗张马村简介",
+    "url": "https://www.shqp.gov.cn/agri/xczx/20210906/888485.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 6,
+    "groupCount": 17,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "东庄村",
+    "date": "2021-08-12",
+    "source": "〖乡村振兴示范村〗东庄村简介",
+    "url": "https://www.shqp.gov.cn/agri/xczx/20210811/885525.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 4,
+    "groupCount": 14,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "夏阳街道",
+    "village": "王仙村",
+    "date": "2021-06-15",
+    "source": "乡“春”振兴曲 青浦先锋说",
+    "url": "https://www.shqp.gov.cn/agri/xczx/20210615/841300.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 6,
+    "groupCount": 10,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "金泽镇",
+    "village": "岑卜村",
+    "date": "2022-02-09",
+    "source": "2020年度上海市美丽乡村示范村——金泽镇岑卜村",
+    "url": "https://www.shqp.gov.cn/agri/mlxc/20220211/910721.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 3,
+    "groupCount": 8,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "金泽镇",
+    "village": "王港村",
+    "date": "2022-09-15",
+    "source": "美丽乡村 | 商榻之源——金泽镇王港村",
+    "url": "https://www.shqp.gov.cn/agri/mlxc/20220915/971951.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 4,
+    "groupCount": 25,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "松江区",
+    "town": "石湖荡镇",
+    "village": "东夏村",
+    "date": "2024-11-04",
+    "source": "不用远游，石湖荡这里秋色正浓！邀请你来这条路走走",
+    "url": "https://www.songjiang.gov.cn/shsj_shihudang/xwzx/001001/20241104/881e3c1e-b1b7-4247-8098-de4499ea973b.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 9,
+    "groupCount": 21,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "松江区",
+    "town": "新浜镇",
+    "village": "陈堵村",
+    "date": "2021-07-16",
+    "source": "优秀党建案例展示 | 陈堵村：坚持党建引领，促进乡村振兴",
+    "url": "https://www.songjiang.gov.cn/shsj_xinbang/xwzx/001001/20210716/5022308d-1e24-42ea-bf0e-2e30787091c5.html",
+    "note": "村情资料列有数量，未逐一列名。",
+    "naturalCount": 7,
+    "groupCount": 19,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "松江区",
+    "town": "新浜镇",
+    "village": "胡家埭村",
+    "date": "2021-06-09",
+    "source": "副区长顾洁燕来新浜镇调研",
+    "url": "https://www.songjiang.gov.cn/shsj_xinbang/xwzx/001001/20210609/cd95cfa0-7929-43b6-97d2-7ae08678bffe.html",
+    "note": "村情介绍列出村民小组数，三个自然村见文旅规划“三轴”的说明。",
+    "naturalCount": 3,
+    "groupCount": 17,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "奉贤区",
+    "town": "奉城镇",
+    "village": "高桥村",
+    "date": "2015-07-22",
+    "source": "兴盛的奉城高桥集镇",
+    "url": "https://www.fengxian.gov.cn/fcz/xczx/lnfc/20150722/3011-0a00b7ea-dcdd-4fd9-b60d-43a4e32f3634.html",
+    "note": "2015 年报道指村民小组按自然村划分，未单列自然村总数。",
+    "naturalCount": null,
+    "groupCount": 12,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "樊家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "南朱村民组",
+      "陈家村民组",
+      "东赵村民组",
+      "钱黄村民组",
+      "东姚村民组",
+      "西姚村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "彭赵村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "西封村民组",
+      "老儿库村民组",
+      "倪家村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "包桥村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "西陈村民组",
+      "严浦村民组",
+      "赵墙村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "李家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "马家村民组",
+      "李家村民组",
+      "沈家村民组",
+      "东八字桥村民组",
+      "田堵村民组",
+      "界泾村民组",
+      "赵家村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "陈村村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "张家村民组",
+      "陈家村民组",
+      "李家村民组",
+      "郏家村民组",
+      "费家村民组",
+      "北赵村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "仓场村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "东仓村民组",
+      "西仓村民组",
+      "赵家村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "立新村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "金家村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "戬浜村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "西吴村民组",
+      "姜家村民组",
+      "袁家村民组",
+      "东胡村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "大宏村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "东陈村民组",
+      "横石村民组",
+      "陆家村民组",
+      "陈家村民组",
+      "高家村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "马陆镇",
+    "village": "大裕村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "花家村民组",
+      "北王村民组",
+      "潘家村民组",
+      "小徐村民组",
+      "赵家角村民组",
+      "新翔北支村民组",
+      "大徐村民组",
+      "新翔潘樊村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "许家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "二组村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "横河村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "张家宅村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "朱家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "前李家村村民小组",
+      "蜡烛桥村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "龚闵村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "话事浜村村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "钱家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "河东村民小组",
+      "河西村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "赵巷村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "东赵巷村民小组",
+      "西高泾村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "东街村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "港口头村民小组",
+      "钱家村村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "星塔村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "杨家村民小组",
+      "全家队村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "联西村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "泾东村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "联群村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "南车棚村民小组",
+      "池圈村民小组",
+      "万家宅村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "泥岗村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "三队村民小组",
+      "二队村民小组",
+      "一队村民小组",
+      "四队村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "黄沈村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "庄家村村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "先锋村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "杨北村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "邓家角村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "四组村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "方泰村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "西街村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "塔庙村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "鲁家村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "星明村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "南巷村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "安亭镇",
+    "village": "罗家村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "虹桥村民小组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "星火村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "小陈村民组",
+      "姚家宅村民组",
+      "姚家弄村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "增建村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "望前村民组",
+      "望后村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "年丰村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "李家厍村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "新江村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "陈家桥村民组",
+      "冯东村民组",
+      "冯西村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "先农村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "华家桥村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "新华村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "桥西村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "江桥镇",
+    "village": "红光村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "洪西村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "华亭镇",
+    "village": "联三村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "第一村民组"
+    ]
+  },
+  {
+    "district": "嘉定区",
+    "town": "华亭镇",
+    "village": "金吕村",
+    "date": "2022-04-19",
+    "source": "嘉定区新一轮“三区”划分名单",
+    "url": "https://www.shanghai.gov.cn/qjzccs/20220419/d517dd22e94b43939d95e691282c45db.html",
+    "note": "摘自 2022 年 4 月 18 日划分名单，仅列有明确归属的部分组名。",
+    "naturalCount": null,
+    "groupCount": null,
+    "naturalNames": [],
+    "groupNames": [
+      "张家村民组"
+    ]
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "星浜村",
+    "date": "2024-01-11",
+    "source": "练塘镇星浜村、芦潼村获评2023年度上海市美丽乡村示范村",
+    "url": "https://www.shqp.gov.cn/liant/gzdt/20240111/1155547.html",
+    "note": "镇政府按合并来源列出四个自然村。",
+    "naturalCount": 4,
+    "groupCount": null,
+    "naturalNames": [
+      "溇里",
+      "朱家埭",
+      "曹坟港",
+      "庄浜"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "青浦区",
+    "town": "练塘镇",
+    "village": "徐练村",
+    "date": "2025",
+    "source": "练塘镇“绿水青山就是金山银山”实践创新基地建设实施方案",
+    "url": "https://www.shqp.gov.cn/liant/liant/upload/202506/0604_152007_795.pdf#page=77",
+    "note": "2025 年 5 月发布稿列出三个自然村及村民小组总数。",
+    "naturalCount": 3,
+    "groupCount": 11,
+    "naturalNames": [
+      "徐家浜",
+      "南浜",
+      "沈练"
+    ],
+    "groupNames": []
+  },
+  {
+    "district": "浦东新区",
+    "town": "老港镇",
+    "village": "牛肚村",
+    "date": "2022",
+    "source": "老港镇2022年生态清洁小流域河道综合整治工程初步设计报告（修编稿）",
+    "url": "https://www.pudong.gov.cn/pudong-interaction-front/servlet/storage/7a7e9d9b41c2448faa30e939030eb412.pdf#page=14",
+    "note": "2022 年 7 月报告引用 2018 年全村数据。",
+    "naturalCount": null,
+    "groupCount": 25,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "浦东新区",
+    "town": "老港镇",
+    "village": "中港村",
+    "date": "2022",
+    "source": "老港镇2022年生态清洁小流域河道综合整治工程初步设计报告（修编稿）",
+    "url": "https://www.pudong.gov.cn/pudong-interaction-front/servlet/storage/7a7e9d9b41c2448faa30e939030eb412.pdf#page=14",
+    "note": "2022 年 7 月报告引用 2015 年末全村数据。",
+    "naturalCount": null,
+    "groupCount": 22,
+    "naturalNames": [],
+    "groupNames": []
+  },
+  {
+    "district": "浦东新区",
+    "town": "老港镇",
+    "village": "建港村",
+    "date": "2022",
+    "source": "老港镇2022年生态清洁小流域河道综合整治工程初步设计报告（修编稿）",
+    "url": "https://www.pudong.gov.cn/pudong-interaction-front/servlet/storage/7a7e9d9b41c2448faa30e939030eb412.pdf#page=14",
+    "note": "2022 年 7 月报告载两村于 2002 年 8 月合并，未单列组数统计年份。",
+    "naturalCount": 2,
+    "groupCount": 24,
+    "naturalNames": [
+      "港西",
+      "港北"
+    ],
+    "groupNames": []
+  }
+]
